@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le boss de fin pète un câble</title>
+<meta name="description" content="Visuel de DJ set en 3D : une mascotte cartoon toute noire, à capuche de fourrure et lunettes allumées, géante derrière les platines, qui devient folle avec des lasers dans les yeux. Il a cinquante emotes rangées dans un menu (danse, karaoké, salto, rire, rage, pizza, foudre, lasers...) et une barre de puissance de 0 à 100 au-dessus de la tête, qui monte avec le son : techno intégrée, morceau choisi ou micro. Scène de nuit, orange corail et bleu, fumée, foule et techno. Autres noms : VJ loop, écran de festival, mascotte de DJ, boss de fin.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#0d0b1c;--paper:#fffbe6;--lime:#fffbe6;--pink:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink) radial-gradient(circle at 50% 45%,#8a2f22,#2a1838 45%,#0d0b1c 85%);color:var(--paper);font:500 16px/1.4 'Space Grotesk',system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(16px,2.5vw);pointer-events:none}
+h1{margin:0;font-size:22px;line-height:1.05;letter-spacing:-.02em}
+button{font:inherit;font-weight:700;color:var(--paper);background:#0d0b1ce0;border:2px solid #ffffff40;border-radius:99px;min-height:46px;padding:0 18px;cursor:pointer;pointer-events:auto;white-space:nowrap}
+button:hover{border-color:var(--lime)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+header div{display:flex;flex:none;gap:8px}
+#bas{position:fixed;z-index:2;inset:auto 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
+#sons{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:0 16px}#sons span{font-weight:700;text-shadow:0 0 8px #0d0b1c,0 0 3px #0d0b1c}
+#sons button{border-color:var(--pink)}#sons button[aria-pressed=true]{background:var(--pink);color:var(--ink)}
+#jeu{position:relative;display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none;justify-content:safe center;mask:linear-gradient(90deg,#0000,#000 24px calc(100% - 24px),#0000)}#jeu::-webkit-scrollbar{display:none}
+#jeu button{flex:none}#jeu button[aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+dialog{width:min(860px,calc(100% - 24px));max-height:min(80%,680px);margin:auto;padding:0 18px 18px;border:2px solid var(--pink);border-radius:22px;background:#14112a;color:var(--paper);overflow:auto}dialog::backdrop{background:#0d0b1ca0}
+.tete{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 0;background:#14112a}h2{margin:0;font-size:22px}h3{margin:14px 0 8px;font-size:16px;color:var(--pink)}
+.lot{display:flex;flex-wrap:wrap;gap:8px}.lot button{background:#2a2648}#jeu #toutes,#jeu #hasard{border-color:var(--lime)}
+#etat{margin:0 auto;padding:6px 14px;border-radius:12px;background:#0d0b1ce6;max-width:calc(100% - 32px);text-align:center}#etat:empty{display:none}
+@media(max-width:480px){h1{font-size:18px}button{padding:0 13px;font-size:15px}header button{padding:0 11px;font-size:14px}#sons span{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Le boss de fin pète un câble</h1><div><button id="son" aria-pressed="false">Mettre le son</button><button id="plein">Plein écran</button></div></header>
+<section id="bas"><p id="etat" role="status">Il monte sur scène…</p>
+<div id="sons" role="group" aria-label="Fais-lui écouter du son"><span>Fais-lui écouter</span><button id="techno" aria-pressed="false">Techno</button><button id="morceau" aria-pressed="false">Ton morceau</button><button id="micro" aria-pressed="false">Mon micro</button><input type="file" id="fichier" accept="audio/*,video/*" hidden></div>
+<nav id="jeu" aria-label="Emotes"></nav></section>
+<dialog id="menu" aria-labelledby="mt"><div class="tete"><h2 id="mt">Toutes les emotes</h2><button id="ferme">Fermer</button></div><div id="liste"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="boss.js"></script>
+<script src="emotes.js"></script>
+</body>
+</html>
