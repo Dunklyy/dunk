@@ -209,7 +209,7 @@ const fm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{va
  fragmentShader:'varying vec4 D;varying vec3 C;uniform sampler2D m;void main(){vec2 u=gl_PointCoord-.5;float a=D.z,s=sin(a),k=cos(a);u=mat2(k,-s,s,k)*u;if(max(abs(u.x),abs(u.y))>.5)discard;float t=texture2D(m,u+.5).a;gl_FragColor=vec4(C*(.55+.62*t-.18*gl_PointCoord.y),t*D.y);}'});
 const fumee=new T.Points(fg,fm);fumee.frustumCulled=false;fumee.renderOrder=15;sc.add(fumee);
 const cols={gris:[.93,.89,.96],rose:[1,.8,.88],lime:[1,.72,.58]};
-function bouffe(n,p,dir,o){for(let i=0;i<n;i++){const f=fu[fi=(fi+1)%N];f.v=f.d=o.vie*(.7+random()*.6);f.p.copy(p).add(V(R(o.e*.3),R(o.e*.3),R(o.e*.3)));f.q.copy(dir).multiplyScalar(o.vit*(.55+random()*.7)).add(V(R(o.e),R(o.e),R(o.e)));f.s0=o.t;f.s1=o.g*(.7+random()*.6);f.a=o.a;f.r=random()*7;f.w=R(.7);f.c=cols[o.c||'gris'];f.up=o.up??.35}}
+function bouffe(n,p,dir,o){if(P.cuisson)return;for(let i=0;i<n;i++){const f=fu[fi=(fi+1)%N];f.v=f.d=o.vie*(.7+random()*.6);f.p.copy(p).add(V(R(o.e*.3),R(o.e*.3),R(o.e*.3)));f.q.copy(dir).multiplyScalar(o.vit*(.55+random()*.7)).add(V(R(o.e),R(o.e),R(o.e)));f.s0=o.t;f.s1=o.g*(.7+random()*.6);f.a=o.a;f.r=random()*7;f.w=R(.7);f.c=cols[o.c||'gris'];f.up=o.up??.35}}
 function majFumee(dt){for(let i=0;i<N;i++){const f=fu[i];if(f.v>0){f.v-=dt;const k=1-max(0,f.v)/f.d;f.q.multiplyScalar(Math.exp(-1.7*dt));f.q.y+=f.up*dt;f.q.x+=sin(temps*1.3+i)*.12*dt;f.p.addScaledVector(f.q,dt);f.r+=f.w*dt;f.p.toArray(aP,i*3);aD[i*4]=f.s0+(f.s1-f.s0)*Math.sqrt(k);aD[i*4+1]=f.a*min(1,k*9)*(1-k)**1.1;aD[i*4+2]=f.r;aC.set(f.c,i*3)}else aD[i*4]=aD[i*4+1]=0}
  fg.attributes.position.needsUpdate=fg.attributes.d.needsUpdate=fg.attributes.c.needsUpdate=true}
 
@@ -285,7 +285,7 @@ function apnee(p,t,a,b){const k=E(t,a,a+.15,b-.1,b+.1);p.gonfleJ=max(p.gonfleJ,k
 function crache(p,t,a,d,c,n){quand(a,()=>sfx.crache(d));const k=E(t,a,a+.18,a+d-.3,a+d);p.mw=lerp(p.mw,.19,k);p.mh=lerp(p.mh,.2,k);p.lid=lerp(p.lid,.66,k);p.rx+=.08*k;p.ry+=.32*sin((t-a)*1.7)*k;
  if(k>.2&&random()<60*DT)bouffe(n,bw,dir,{vit:4.6*k+.8,e:.42,t:.22,g:1.9,vie:2.6,a:.2,c})}
 function toux(p,t,l){if(t<l[0]-.3||t>l.at(-1)+1.2)return;p.lid=max(p.lid,.8);p.mw=.2;p.mh=.09;for(const x of l)quand(x,()=>tousse(1));p.mw+=.1*min(1,secoue);p.mh+=.16*min(1,secoue);p.br=-.1}
-function lance(m){transition(m);mode=m;tm=avant=0;for(const b of $('jeu').children){if(b.id==='toutes'||b.id==='hasard')continue;const o=b.id===m;b.setAttribute('aria-pressed',o);if(o&&!$('jeu').matches(':hover,:focus-within'))$('jeu').scrollTo({left:b.offsetLeft-($('jeu').clientWidth-b.offsetWidth)/2,behavior:calme?'auto':'smooth'})}}
+function lance(m){m=aiguille(m);transition(m);mode=m;tm=avant=0;for(const b of $('jeu').children){if(b.id==='toutes'||b.id==='hasard'||b.id==='studio')continue;const o=b.id===m;b.setAttribute('aria-pressed',o);if(o&&!$('jeu').matches(':hover,:focus-within'))$('jeu').scrollTo({left:b.offsetLeft-($('jeu').clientWidth-b.offsetWidth)/2,behavior:calme?'auto':'smooth'})}}
 
 /* ---------- Emotes : mains libres, symboles dans les verres, particules ---------- */
 encre=true;const libres=[-1,1].map(k=>{const g=new T.Group();sc.add(g);const poing=main(g,k,1),griffe=mainOuverte(g,k);griffe.visible=false;g.visible=false;g.userData={k,poing,griffe,x:k*2.4,y:-4,z:1.2,r:0,rx:0,s:1};return g});encre=false;
@@ -312,7 +312,7 @@ const PART={note:g=>{g.fillStyle=CREME;g.beginPath();g.ellipse(-14,30,20,15,-.4,
  ha:g=>mot(g,'HA',72,CREME)};
 const partTex={};for(const k in PART)partTex[k]=glyphe(136,128,null,PART[k]);
 const bouts=Array.from({length:150},()=>{const s=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false}));s.visible=false;s.renderOrder=17;sc.add(s);return{s,v:0,q:V(0,0,0)}});let bi=0;
-function jette(k,x,y,z,vx,vy,vz,o={}){const b=bouts[bi=(bi+1)%bouts.length];b.v=b.d=o.vie||1.8;b.t=(o.t||.4)*(.8+random()*.4);b.g=o.g||0;b.w=o.w??R(1.5);b.n=o.n||0;b.s.material.map=partTex[k];b.s.material.needsUpdate=true;b.s.material.rotation=o.w===0?0:R(.4);b.s.position.set(x,y,z);b.q.set(vx,vy,vz);b.s.visible=true}
+function jette(k,x,y,z,vx,vy,vz,o={}){if(P.cuisson)return;const b=bouts[bi=(bi+1)%bouts.length];b.v=b.d=o.vie||1.8;b.t=(o.t||.4)*(.8+random()*.4);b.g=o.g||0;b.w=o.w??R(1.5);b.n=o.n||0;b.s.material.map=partTex[k];b.s.material.needsUpdate=true;b.s.material.rotation=o.w===0?0:R(.4);b.s.position.set(x,y,z);b.q.set(vx,vy,vz);b.s.visible=true}
 function majBouts(dt){for(const b of bouts)if(b.v>0){b.v-=dt;const k=1-b.v/b.d;b.q.y-=b.g*dt;b.s.position.addScaledVector(b.q,dt);b.s.position.x+=sin(temps*3+b.t*40)*b.n*dt;b.s.material.rotation+=b.w*dt;const t=b.t*min(1,k*8);b.s.scale.set(t*1.06,t,1);b.s.material.opacity=min(1,(1-k)*3);if(b.v<=0)b.s.visible=false}}
 const bulle=add(F,boule(.2),new T.MeshBasicMaterial({color:'#9fc0ff',transparent:true,opacity:.5,depthWrite:false}),[.2,-.24,1.3],{t:0});
 Object.assign(sfx,{

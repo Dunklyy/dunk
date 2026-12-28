@@ -79,14 +79,15 @@ function mesure(dt){let but=0;if(force!==null)but=force;else if(ecoute==='tape')
   agit*=Math.exp(-.8*dt);const bas=ecoute==='micro'?fond+7:ref-24,haut=ecoute==='micro'?max(ref,bas+20):ref,n=min(1,max(0,(dbT-bas)/(haut-bas)));but=dbT<(ecoute==='micro'?-75:-58)?0:min(100,n**1.8*66+min(1,agit)*n*46)}
  pw+=(but-pw)*min(1,dt*(ecoute==='tape'?9:but>pw?1.9:1.05));pulse*=Math.exp(-6*dt)}
 function choisit(n){niveau=n;attente=0;const L0=ecoute==='tape'?TAPE[n]:n===5?[temps<(P.repos||0)?'fou':'sort']:PALIERS[n][1],l=L0.filter(m=>m!==mode||L0.length===1);lance(l[floor(random()*l.length)])}
-function suivant(){if(ecoute)choisit(palier(pw));else if(calme)lance('vibe');else{fil=(fil+1)%FILE.length;if(FILE[fil]==='sort'&&temps<(P.repos||0))fil=(fil+1)%FILE.length;lance(FILE[fil])}}
-function reagit(dt){if(mode==='sort')return;const n=palier(pw);attente=n!==niveau?attente+dt:0;
+function suivant(){if(P.cuisson){P.cuisson=2;return}if(ecoute)choisit(palier(pw));else if(calme)lance('vibe');else{fil=(fil+1)%FILE.length;if(FILE[fil]==='sort'&&temps<(P.repos||0))fil=(fil+1)%FILE.length;lance(FILE[fil])}}
+function reagit(dt){if(mode==='sort'||mode==='scene')return;const n=palier(pw);attente=n!==niveau?attente+dt:0;
  if(mode==='fou'){if(ecoute&&pw>93&&tm>3&&temps>(P.repos||0))return choisit(5);if(pw>84){if(tm>8)tm=avant=2.6}else if(tm>1.4&&tm<8.9&&pw<76)tm=avant=8.9;return}
  if(attente>.45&&(tm>1.1||n===5))choisit(n)}
 let DT=1/60;
+const paramsVides=()=>({jk:0,bk:0,pk:0,vk:0,fl:0,feu:0,taf:0,brule:0,boit:0,mw:.22,mh:.05,lid:.25,rx:0,ry:0,rz:0,lx:0,ly:0,red:0,br:0,creux:0,gonfle:0,gonfleJ:0,charge:0,fou:0,saut:0,mx:0,my:0,mr:0,sym:null,symT:1,symR:0,tete:1,bulle:0,scr:0,cape:0,pouvoir:0,calme:0,foule:0,hg:null,hd:null,esc:1,tourn:0,tient:null,neon:0,flashT:0,froid:0,brulant:0,fins:0,roi:0,eclair:null,lave:0,corne:0,poil:0,croc:0,recul:0,out:0,nez:0,oy:0,lean:0,verre:0,bris:0,refait:0,zoom:0,hrx:0,hs:1,ouverte:0,abs:0,nuit:0,surch:0,glisse:0,camx:0,camy:0,direct:0});
 function pasDe(dt){DT=dt;temps+=dt;avant=tm;tm+=dt;
- const p={jk:0,bk:0,pk:0,vk:0,fl:0,feu:0,taf:0,brule:0,boit:0,mw:.22,mh:.05,lid:.25,rx:0,ry:0,rz:0,lx:0,ly:0,red:0,br:0,creux:0,gonfle:0,gonfleJ:0,charge:0,fou:0,saut:0,mx:0,my:0,mr:0,sym:null,symT:1,symR:0,tete:1,bulle:0,scr:0,cape:0,pouvoir:0,calme:0,foule:0,hg:null,hd:null,esc:1,tourn:0,tient:null,neon:0,flashT:0,froid:0,brulant:0,fins:0,roi:0,eclair:null,lave:0,corne:0,poil:0,croc:0,recul:0,out:0,nez:0,oy:0,lean:0,verre:0,bris:0,refait:0,zoom:0,hrx:0,hs:1,ouverte:0,abs:0,nuit:0,surch:0,glisse:0};const ec=ecoute&&ecoute!=='tape';U.t.value=temps;
- if(ecoute){mesure(dt);reagit(dt)}else if(mode!=='sort'){pw+=(JAUGE[mode]*(mode==='fou'?min(1,.55+tm*.36):1)-pw)*min(1,dt*2.2);pulse=0}
+ const p=paramsVides();const ec=ecoute&&ecoute!=='tape';U.t.value=temps;
+ if(ecoute){mesure(dt);reagit(dt)}else if(mode!=='sort'&&mode!=='scene'){pw+=(JAUGE[mode]*(mode==='fou'?min(1,.55+tm*.36):1)-pw)*min(1,dt*2.2);pulse=0}
  A=ec?.55+pw/110:1;ph+=dt/BT*(ec?.45+pw/160:1);
  const bat=1-(temps/BT)%1,beat=ec?pulse:bat*bat,rythme=ph*PI;
  SUITE[mode](p);fondu(p,dt);P.fou=p.fou;P.et=(P.et||0)*Math.exp(-14*dt);secoue*=Math.exp(-7*dt);P.fl=(P.fl||0)*Math.exp(-3*dt);
@@ -111,8 +112,8 @@ function pasDe(dt){DT=dt;temps+=dt;avant=tm;tm+=dt;
  // mains libres : posées sur les platines, elles glissent vers leur cible, et les bras suivent
  const loin=abs(p.tourn)>.05||abs(p.mr)>.5||p.esc<.97||p.roi>0&&p.roi<.3||p.brasBas;
  libres.forEach((g,i)=>{const u=g.userData;let c=i?p.hd:p.hg,pose=false;if(!c&&!loin&&!p.abs&&!(i&&occupe>.02)&&!p.calme){c=[u.k*(1.78+.05*sin(temps*2.1+i*2)),-1.5+.1*max(0,sin(rythme+i*PI))*A,1.9,-u.k*.12];pose=true}
-  const v=p.abs?20:13,k=min(1,dt*v);u.x+=((c?c[0]:u.k*2.4)-u.x)*k;u.y+=((c?c[1]:-4.9)-u.y)*k*(c?1:.5);u.z+=((c?c[2]:1.2)-u.z)*k;u.r+=((c?c[3]:0)-u.r)*k;u.rx+=(p.hrx-u.rx)*k;u.s+=(p.hs-u.s)*k;g.visible=u.y>-4.3;
-  u.f=(u.f??0)+((pose||p.abs?0:1)-(u.f??0))*k;g.position.set(u.x+M.position.x*u.f,u.y+(c&&!p.scr?M.position.y*.7*u.f:0),u.z);g.rotation.set(u.rx,0,u.r);g.scale.setScalar(u.s);const o=p.ouverte>.5&&!p.tient;u.griffe.visible=o;u.poing.visible=!o;majBras(i,g,p)});
+  const v=p.abs?20:13,k=p.direct?1:min(1,dt*v);u.x+=((c?c[0]:u.k*2.4)-u.x)*k;u.y+=((c?c[1]:-4.9)-u.y)*k*(c?1:.5);u.z+=((c?c[2]:1.2)-u.z)*k;u.r+=((c?c[3]:0)-u.r)*k;u.rx+=(p.hrx-u.rx)*k;u.s+=(p.hs-u.s)*k;g.visible=u.y>-4.3;
+  u.f=(u.f??0)+((pose||p.abs?0:1)-(u.f??0))*k;g.position.set(u.x+M.position.x*u.f,u.y+(c&&!p.scr?M.position.y*.7*u.f:0),u.z);g.rotation.set(u.rx,0,u.r);g.scale.setScalar(u.s);const o=((i?p.ouvD:p.ouvG)??p.ouverte)>.5&&!(i&&p.tient);u.griffe.visible=o;u.poing.visible=!o;majBras(i,g,p)});
  for(const n in obj)if(n!=='flash')obj[n].visible=p.tient===n||(p.neon>0&&n.startsWith('neon'));obj.flash.visible=p.flashT>.02;obj.flash.scale.setScalar(.01+2.4*p.flashT*(calme?.4:1));
  roi.visible=p.roi>0;roi.position.set(0,lerp(4.4,1.86,p.roi),.12);eclairs.forEach((m,i)=>{m.visible=!!p.eclair&&p.eclair[0]===i;if(m.visible)m.material.opacity=p.eclair[1]*(calme?.35:.95)});majBouts(dt);
  // joint et briquet
@@ -134,13 +135,13 @@ function pasDe(dt){DT=dt;temps+=dt;avant=tm;tm+=dt;
  faisceaux.forEach((m,i)=>{m.rotation.z=(.35+.25*p.fou)*sin(temps*(.8+p.fou)*AMP+i*1.7);m.material.opacity=.1+.09*beat*AMP+.08*p.fou});
  platines.forEach((o,i)=>o.rotation.y-=p.scr&&!i?-dt*p.scr*14:dt*(3.5+8*p.fou));foules.forEach((m,i)=>m.position.y=m.userData.y+abs(sin(rythme+i*.6))*(.04+.0026*pw+.1*p.foule)*AMP);
  key.color.set('#fff4ea').lerp(vert,p.fou*.35).lerp(glace,p.froid*.85).lerp(braiseC,p.brulant*.7);rim.intensity=.9+1.6*p.fou;
- const sh=(p.fou*.05+P.fl*.12+secoue*.02)*AMP;camera(p,dt,sh);majJauge(dt,p);majSortie(dt,p);musique()}
+ const sh=(p.fou*.05+P.fl*.12+secoue*.02)*AMP;camera(p,dt,sh);majJauge(dt,p);majSortie(dt,p);musique();P.vue?.(p,dt)}
 const vert=new T.Color('#ffb08a'),glace=new T.Color('#3f86ff'),braiseC=new T.Color('#ff5a1a');let dist=9;const HAUT=.36;
-function taille(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(cam.fov*PI/360);dist=max(13.2,4.3/(2*t*cam.aspect)+1);cam.updateProjectionMatrix();cadrage(t);fm.uniforms.h.value=ren.domElement.height/(2*t)}
+function taille(){const[w,h]=P.zone?P.zone():[innerWidth,innerHeight];ren.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(cam.fov*PI/360);dist=max(13.2,4.3/(2*t*cam.aspect)+1);cam.updateProjectionMatrix();cadrage(t);fm.uniforms.h.value=ren.domElement.height/(2*t)}
 addEventListener('resize',taille);taille();
 addEventListener('pointermove',e=>{souris.x=e.clientX/innerWidth*2-1;souris.y=e.clientY/innerHeight*2-1});
 const joueE=i=>{arrete();fil=max(0,FILE.indexOf(i));lance(i)},bouton=(t,f,p,id)=>{const b=document.createElement('button');if(id)b.id=id;b.textContent=t;b.onclick=f;p.append(b);return b};
-bouton('Toutes ('+TOUTES.length+')',()=>$('menu').showModal(),$('jeu'),'toutes');bouton('Au hasard',()=>joueE(TOUTES[floor(random()*TOUTES.length)]),$('jeu'),'hasard');bouton(NOMS.sort,()=>joueE('sort'),$('jeu'),'sort');
+bouton('Toutes ('+TOUTES.length+')',()=>$('menu').showModal(),$('jeu'),'toutes');bouton('Au hasard',()=>joueE(TOUTES[floor(random()*TOUTES.length)]),$('jeu'),'hasard');bouton(NOMS.sort,()=>joueE('sort'),$('jeu'),'sort');boutonsScene();
 for(const i of TOUTES)if(i!=='sort')bouton(NOMS[i],()=>joueE(i),$('jeu'),i);
 for(const[t,l]of GROUPES){const h=document.createElement('h3'),d=document.createElement('div');h.textContent=t;d.className='lot';$('liste').append(h,d);for(const i of l)bouton(NOMS[i],()=>{$('menu').close();joueE(i)},d)}
 $('ferme').onclick=()=>$('menu').close();$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
@@ -168,5 +169,5 @@ if(!document.fullscreenEnabled)$('plein').hidden=true;
 // boucle, avec baisse de définition si l'appareil rame
 let der=0,lent=0,arret=false;
 function boucle(n){if(arret)return;requestAnimationFrame(boucle);const dt=min(.05,(n-der)/1000||.016);der=n;lent=lerp(lent,dt,.04);if(lent>.03&&ren.getPixelRatio()>.8){ren.setPixelRatio(ren.getPixelRatio()*.8);taille();lent=.016}pasDe(dt);ren.render(sc,cam)}
-lance('joint');dis('Tape sur lui pour l’énerver',9000);note('');requestAnimationFrame(boucle);
+lance('joint');demarreScene();dis('Tape sur lui pour l’énerver',9000);note('');requestAnimationFrame(boucle);
 window.mascotte={get pw(){return pw},get mode(){return mode},forcer(v,t){arret=true;for(const f of fu)f.v=0;ecoute='test';force=v;pw=v;choisit(palier(v));for(let i=0;i<t*60;i++)pasDe(1/60);ren.render(sc,cam)},aller(m,t){arret=true;ecoute=null;for(const f of fu)f.v=0;for(const b of bouts){b.v=0;b.s.visible=false}pw=JAUGE[m];lance(m);while(mode===m&&tm<t)pasDe(1/60);ren.render(sc,cam)}};

@@ -9,7 +9,7 @@ const TEINTES=[[1,.45,.2],[.3,.45,1],[1,.75,.25],[.7,.35,1],[1,.12,.05]];
 let dernP=null,deP=null,tr=1,onde=99;const tour=v=>v-2*PI*Math.round(v/(2*PI));
 function transition(m){if(dernP){deP={...dernP};for(const k of['mr','ry','rx','rz','tourn','symR'])deP[k]=tour(deP[k]);tr=0}
  ressorts.sq.v-=2.1;ressorts.rx.v+=1.3;onde=0;const g=GROUPES.findIndex(x=>x[1].includes(m)),c=TEINTES[max(0,g)];led.material.uniforms.wc.value.set(...c);
- if(m!=='sort')P.muet=0;if(mode==='sort'&&m!=='sort')interfaceVole(false)}
+ if(m!=='sort'){P.muet=0;interfaceVole(false)}if(m==='scene'&&!P.studio){ST.t=ST.av=0;ST.joue=true}}
 const NET=new Set(['symT','abs','ouverte','brasBas','symR','surch']);
 function fondu(p,dt){tr=min(1,tr+dt/.55);if(deP&&tr<1){const k=tr*tr*(3-2*tr);for(const n in p)if(typeof p[n]==='number'&&typeof deP[n]==='number'&&!NET.has(n))p[n]=lerp(deP[n],p[n],k)}
  dernP=p;const s=JSON.stringify(p.sym);if(s!==P.symA){P.symA=s;P.syT=0}P.syT=(P.syT||0)+dt;P.sy=min(1.12,S(P.syT,0,.16)*1.12)-.12*S(P.syT,.16,.28);
@@ -24,7 +24,7 @@ const tendre=(m,a,b,e)=>{bT.copy(b).sub(a);const l=bT.length();m.position.copy(a
 function majBras(i,g,p){const o=bras[i],v=g.visible&&p.esc>.1;for(const n of['haut','bas','epaule','coude','cuff'])o[n].visible=v;if(!v)return;
  g.updateMatrixWorld(true);const e=M.scale.x*(1+.15*p.out);bA.set(o.k*1.42,-2.12,.05).applyMatrix4(M.matrixWorld);bW.set(o.k*.41,-.5,-.18).applyMatrix4(g.matrixWorld);
  bD.copy(bW).sub(bA);const L=max(.01,bD.length());let l1=1.5*e,l2=1.42*e;if(L>(l1+l2)*.985){const f=L/((l1+l2)*.985);l1*=f;l2*=f}
- const a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(max(0,l1*l1-a*a));bD.divideScalar(L);bP.set(o.k*.95,-.55,-.15);bP.addScaledVector(bD,-bP.dot(bD)).normalize();
+ const a=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(max(0,l1*l1-a*a));bD.divideScalar(L);{const q=i?'cd':'cg';bP.set(o.k*.95+(p[q+'x']||0),-.55+(p[q+'y']||0),-.15+(p[q+'z']||0))}bP.addScaledVector(bD,-bP.dot(bD)).normalize();
  bE.copy(bA).addScaledVector(bD,a).addScaledVector(bP,h);tendre(o.haut,bA,bE,e);tendre(o.bas,bE,bW,lerp(e,g.scale.x,.5));o.epaule.position.copy(bA);o.epaule.scale.setScalar(e);o.coude.position.copy(bE);o.coude.scale.setScalar(e);
  o.cuff.position.copy(bW);bT.copy(bW).sub(bE).normalize();o.cuff.quaternion.setFromUnitVectors(ZED,bT);o.cuff.scale.setScalar(g.scale.x*1.05)}
 // casque de DJ par-dessus la capuche
@@ -127,7 +127,7 @@ let eclat=0;const flash=v=>{eclat=max(eclat,v*(calme?.15:1))};
 
 /* ---------- Caméra ---------- */
 const PRES={joint:[.95,.25,.08],puff:[.95,-.25,.06],vodka:[.95,.3,.05],cafe:[.96,.2,0],pizza:[.96,.2,0],dodo:[.96,-.3,0],rage:[.96,0,.02],pleure:[.96,.2,0],muscles:[.95,-.5,-.1],guitare:[.97,.7,-.1],levite:[1.02,0,-.35],geant:[1.05,0,-.5],selfie:[.95,.5,.1],coeur:[.96,0,0],non:[.96,0,0]};
-let cx=0,cy=0,cz=1;function camera(p,dt,sh){const c=mode==='sort'?[1,0,0]:PRES[mode]||[1,.35*sin(temps*.31),0],k=1-Math.exp(-2.6*dt);cx+=(c[1]*AMP-cx)*k;cy+=(c[2]*AMP-cy)*k;cz+=(c[0]-cz)*k;
+let cx=0,cy=0,cz=1;function camera(p,dt,sh){if(mode==='scene'){cx=p.camx*AMP;cy=p.camy*AMP;cz=1}const c=mode==='scene'?[1,p.camx,p.camy]:mode==='sort'?[1,0,0]:PRES[mode]||[1,.35*sin(temps*.31),0],k=1-Math.exp(-2.6*dt);cx+=(c[1]*AMP-cx)*k;cy+=(c[2]*AMP-cy)*k;cz+=(c[0]-cz)*k;
  cam.position.set(cx+R(sh),.05+cy+R(sh),lerp(dist*(cz-p.zoom)-.7*p.taf*AMP,DR,p.recul));cam.lookAt(cx*.15,HAUT+p.zoom*2.6,0);cam.rotateZ(ressorts.cou.x*.12*AMP)}
 
 /* ---------- La séquence ---------- */
@@ -183,7 +183,7 @@ function impact(q){sfx.fissure();secoue=.9;P.fl=.7;boumOnde(q.x,q.y,FZ+.05,5);re
 function tape3D(){sfx.boum();secoue=.8;P.fl=1;flash(.18);ressorts.cou.v+=R(12);}
 PART.braise=g=>{const d=g.createRadialGradient(0,0,0,0,0,40);d.addColorStop(0,'#fff3c4');d.addColorStop(.3,'#ff8a2a');d.addColorStop(1,'#ff2a0000');g.fillStyle=d;g.fillRect(-44,-44,88,88)};
 function majSortie(dt,p){const o=max(p.out,p.recul);cadre.visible=p.recul>.001||p.out>.001;CU.r.value=p.lave*o;
- const cass=p.verre>0;vitre.visible=cass&&!!photoT;VU.K.value=p.verre;VU.A.value=p.vA??1;fentes.visible=!cass&&VU.I.value.some(i=>i.z>.02)&&mode==='sort';
+ const cass=p.verre>0;vitre.visible=cass&&!!photoT;VU.K.value=p.verre;VU.A.value=p.vA??1;fentes.visible=!cass&&VU.I.value.some(i=>i.z>.02)&&(mode==='sort'||mode==='scene');
  tronc.visible=p.out>.05;if(tronc.visible){bA.set(0,-1.35,min(1.2,M.position.z-.6));bW.set(0,-2.5,-.5).applyMatrix4(M.matrixWorld);tendre(tronc,bW,bA,1)}
  chT+=dt;const e=chT/.7;choc.visible=e<1;if(e<1){choc.scale.setScalar(.2+chV*(1-(1-e)**3));choc.material.opacity=(1-e)**2*.8}
  eclat*=Math.exp(-7*dt);if(eclat<.004)eclat=0;$('flash').style.opacity=eclat.toFixed(3);$('voile').style.opacity=(min(1,max(p.lave*.75,ec100()))*(.85+.15*sin(temps*6))).toFixed(3);
@@ -193,7 +193,7 @@ const ec100=()=>mode==='sort'?0:max(0,(pw-88)/12)*.35;
 /* ---------- Tape-le : chaque coup l'énerve ---------- */
 const TAPE=[['perplexe'],['perplexe','non'],['non','choc'],['muscles','rage'],['rage'],['sort']];let colere=0,dernTap=-9;
 function calmeToi(dt){colere=max(0,colere-dt*(temps-dernTap>1.4?13:3));if(colere<=0&&temps-dernTap>2.6){ecoute=null;queueMicrotask(()=>{if(!ecoute&&mode!=='sort')suivant()})}return min(100,colere)}
-ren.domElement.addEventListener('pointerdown',e=>{if(mode==='sort')return;const x=e.clientX/innerWidth*2-1,y=1-e.clientY/innerHeight*2;dernTap=temps;pulse=1;
+ren.domElement.addEventListener('pointerdown',e=>{if(mode==='sort'||mode==='scene')return;const x=e.clientX/innerWidth*2-1,y=1-e.clientY/innerHeight*2;dernTap=temps;pulse=1;
  ressorts.ry.v-=x*5+Math.sign(x||1)*1.5;ressorts.rz.v+=x*3+R(2);ressorts.rx.v-=2.5;ressorts.sq.v-=2.4;secoue=max(secoue,.35);sfx.claque();if(sonOn)osc('sine',170,60,.14,.6);
  if(!ecoute){ecoute='tape';colere=max(18,min(40,pw*.5));niveau=-1}colere=min(106,colere+9);if(ecoute!=='tape')pw=min(100,pw+7);
  const h=Math.tan(cam.fov*PI/360)*(cam.position.z-2);jette(random()<.5?'colere':'bang',x*h*cam.aspect,HAUT+y*h,2,R(1),1.2,.5,{t:.5,vie:.7,g:1,w:0})});
