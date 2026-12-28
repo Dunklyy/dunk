@@ -332,7 +332,7 @@ const PART={note:g=>{g.fillStyle=CREME;g.beginPath();g.ellipse(-14,30,20,15,-.4,
  ha:g=>mot(g,'HA',72,CREME)};
 const partTex={};for(const k in PART)partTex[k]=glyphe(136,128,null,PART[k]);
 const bouts=Array.from({length:150},()=>{const s=new T.Sprite(new T.SpriteMaterial({transparent:true,depthWrite:false}));s.visible=false;s.renderOrder=17;sc.add(s);return{s,v:0,q:V(0,0,0)}});let bi=0;
-function jette(k,x,y,z,vx,vy,vz,o={}){if(P.cuisson)return;const b=bouts[bi=(bi+1)%bouts.length];b.v=b.d=o.vie||1.8;b.t=(o.t||.4)*(.8+random()*.4);b.g=o.g||0;b.w=o.w??R(1.5);b.n=o.n||0;b.s.material.map=partTex[k];b.s.material.needsUpdate=true;b.s.material.rotation=o.w===0?0:R(.4);b.s.position.set(x,y,z);b.q.set(vx,vy,vz);b.s.visible=true}
+function jette(k,x,y,z,vx,vy,vz,o={}){if(P.cuisson)return;const b=bouts[bi=(bi+1)%bouts.length];b.v=b.d=o.vie||1.8;b.t=(o.t||.4)*(.8+random()*.4);b.g=o.g||0;b.w=o.w??R(1.5);b.n=o.n||0;b.s.material.map=partTex[k];b.s.material.color.set(o.c||'#fff');b.s.material.needsUpdate=true;b.s.material.rotation=o.w===0?0:R(.4);b.s.position.set(x,y,z);b.q.set(vx,vy,vz);b.s.visible=true}
 function majBouts(dt){for(const b of bouts)if(b.v>0){b.v-=dt;const k=1-b.v/b.d;b.q.y-=b.g*dt;b.s.position.addScaledVector(b.q,dt);b.s.position.x+=sin(temps*3+b.t*40)*b.n*dt;b.s.material.rotation+=b.w*dt;const t=b.t*min(1,k*8);b.s.scale.set(t*1.06,t,1);b.s.material.opacity=min(1,(1-k)*3);if(b.v<=0)b.s.visible=false}}
 const bulle=add(F,boule(.2),new T.MeshBasicMaterial({color:'#9fc0ff',transparent:true,opacity:.5,depthWrite:false}),[.2,-.24,1.3],{t:0});
 Object.assign(sfx,{

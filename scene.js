@@ -42,7 +42,7 @@ Object.assign(sfx,{kick(){osc('sine',190,38,.34,1.3);osc('triangle',320,60,.07,.
 let vx=null;function voix(p){if(!p||!sonOn){if(vx)vx.g.gain.setTargetAtTime(0,ac.currentTime,.04);return}
  if(!vx){const g=ac.createGain(),d=ac.createWaveShaper(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),m=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator(),c=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain();const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);d.curve=k;g.gain.value=0;
   a.type='sawtooth';b.type='sawtooth';c.type='square';f1.type=f2.type='bandpass';f1.Q.value=4;f2.Q.value=6;m.gain.value=.5;for(const o of[a,b,c])o.connect(m);m.connect(d);d.connect(f1);d.connect(f2);f1.connect(g);f2.connect(g);g.connect(bruits);l.frequency.value=23;lg.gain.value=7;l.connect(lg);lg.connect(a.frequency);for(const o of[a,b,c,l])o.start();vx={g,f1,f2,a,b,c}}
- const t=ac.currentTime,j=S(p.mh,.09,.36),h=92*2**(-(p.rx||0)*1.5+(p.rz||0)*.4)*(1+.25*p.lave);vx.a.frequency.setTargetAtTime(h,t,.03);vx.b.frequency.setTargetAtTime(h*1.012,t,.03);vx.c.frequency.setTargetAtTime(h/2,t,.03);
+ const t=ac.currentTime,j=S(p.mh,.09,.36),h=juste(110*2**(-(p.rx||0)*1.7+(p.rz||0)*.4));vx.a.frequency.setTargetAtTime(h,t,.03);vx.b.frequency.setTargetAtTime(h*1.012,t,.03);vx.c.frequency.setTargetAtTime(h/2,t,.03);
  vx.f1.frequency.setTargetAtTime(280+j*620,t,.02);vx.f2.frequency.setTargetAtTime(800+max(-.4,(p.mw-.22)*6)*1100+j*350,t,.02);vx.g.gain.setTargetAtTime(j*1.15,t,.025)}
 
 /* Lecture des clés. Une clé = [temps, valeur, arrivée] ; arrivée : 0 régulière, 1 douce, 2 élastique, 3 sèche */
@@ -97,7 +97,7 @@ function cuit(m){const av=[tm,avant,DT,pw,ph,P.muet,P.repos,temps,ecoute],so=son
 const lisLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},ecrisLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const valide=s=>{if(!s||typeof s!=='object'||typeof s.d!=='number'||!s.k||!Array.isArray(s.e))return null;const o={n:String(s.n||'Scène').slice(0,40),d:min(30,max(1,s.d)),k:{},e:[]};
  for(const n in PISTE)if(Array.isArray(s.k[n])){const c=CHOIX[n]?.map(x=>x[0]);o.k[n]=s.k[n].filter(x=>Array.isArray(x)&&isFinite(x[0])&&(c?c.includes(x[1]):typeof x[1]==='number'&&isFinite(x[1]))).map(x=>[+x[0],x[1],[0,1,2,3].includes(x[2])?x[2]:0]).sort((a,b)=>a[0]-b[0]).slice(0,900)}
- o.v=s.v?1:0;o.e=s.e.filter(x=>Array.isArray(x)&&isFinite(x[0])&&Object.hasOwn(EFFETS,x[1])).map(x=>[+x[0],x[1]]).slice(0,200);return o};
+ o.v=s.v?1:0;o.e=s.e.filter(x=>Array.isArray(x)&&isFinite(x[0])&&Object.hasOwn(EFFETS,x[1])).map(x=>[+x[0],x[1]]).slice(0,900);return o};
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},db64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const flot=async(u,F)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(F)).arrayBuffer());
 async function enLien(s){const u=new TextEncoder().encode(JSON.stringify(s));return window.CompressionStream?'z'+b64(await flot(u,new CompressionStream('deflate-raw'))):'j'+b64(u)}
@@ -105,4 +105,4 @@ async function duLien(h){const m=/[#&]scene=([zj])([\w-]+)/.exec(h);if(!m||m[2].
 let maScene=P.studio?null:valide(lisLS('boss-au-max',null));
 const aiguille=m=>m==='sort'&&maScene&&!P.studio?(ST.s=maScene,'scene'):m;
 function boutonsScene(){if(P.studio)return;if(maScene)$('sort').textContent='Ma scène';const b=bouton('Il te copie',()=>{location.href='studio.html'},$('jeu'),'studio');b.title='Le boss copie tes mouvements avec la caméra'}
-async function demarreScene(){if(P.studio)return;const s=await duLien(location.hash);if(!s)return;ST.s=maScene=s;$('sort').textContent='Ma scène';arrete();lance('scene')}
+async function demarreScene(){if(P.studio)return;const s=await duLien(location.hash);if(!s)return;if(s.v)allumeProjos();ST.s=maScene=s;$('sort').textContent='Ma scène';arrete();lance('scene')}

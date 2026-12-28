@@ -10,14 +10,14 @@
 :root{color-scheme:dark;--ink:#0d0b1c;--paper:#fffbe6;--pink:#ff6a3d}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}body{margin:0;background:var(--ink);color:var(--paper);font:500 17px/1.4 'Space Grotesk',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-#vue{position:fixed;inset:0}#vue canvas{width:100%;height:100%;display:block}
+#vue{position:fixed;inset:0;touch-action:none}#vue canvas{width:100%;height:100%;display:block}
 #voile,#flash{position:fixed;inset:0;pointer-events:none;opacity:0}#voile{background:radial-gradient(circle at 50% 45%,#0000 38%,#ff260055 78%,#c40000b0)}#flash{background:#fff3dc}
 button{font:inherit;font-weight:700;color:var(--paper);background:#0d0b1ce0;border:2px solid #ffffff38;border-radius:99px;min-height:48px;padding:0 20px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 button:hover{border-color:var(--paper)}:focus-visible{outline:3px solid var(--paper);outline-offset:3px}.fort{background:var(--pink);border-color:var(--pink);color:var(--ink)}
 #haut{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px 0;pointer-events:none}#haut>*{pointer-events:auto}#haut a{color:var(--paper);font-weight:700;text-decoration:none;background:#0d0b1ce0;border:2px solid #ffffff38;border-radius:99px;min-height:48px;display:grid;place-items:center;padding:0 18px}
 #retour{position:relative;width:78px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid #ffffff60;background:#0d0b1c}#retour video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}#retour.perdu{border-color:#ff4030}
 #bas{position:fixed;z-index:3;inset:auto 0 0;padding:0 0 max(16px,env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;background:linear-gradient(#0d0b1c00,#0d0b1ccc 60%)}
-#sonsG{display:flex;gap:8px;overflow-x:auto;width:100%;padding:24px 14px 2px;scrollbar-width:none}#sonsG::-webkit-scrollbar{display:none}#sonsG button{flex:none;min-height:44px;padding:0 15px;font-size:15px}#sonsG button.joue{background:var(--paper);color:var(--ink);border-color:var(--paper);transform:scale(1.08)}
+#bas{pointer-events:none}#bas button,#sonsG{pointer-events:auto}#sonsG{display:flex;gap:8px;overflow-x:auto;width:100%;padding:24px 14px 2px;scrollbar-width:none}#sonsG::-webkit-scrollbar{display:none}#sonsG button{flex:none;min-height:44px;padding:0 15px;font-size:15px}#sonsG button.joue{background:var(--paper);color:var(--ink);border-color:var(--paper);transform:scale(1.08)}
 #cmd{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 12px}
 #film{width:84px;height:84px;padding:0;border-radius:50%;border:5px solid var(--paper);background:#0000;display:grid;place-items:center}#film i{width:60px;height:60px;border-radius:50%;background:#ff3426;transition:all .18s}#film.on i{width:32px;height:32px;border-radius:8px}
 #dit{margin:0;text-align:center;font-weight:700;text-shadow:0 0 10px #0d0b1c,0 0 3px #0d0b1c;padding:0 16px;min-height:1.4em;font-variant-numeric:tabular-nums}
@@ -33,7 +33,7 @@ button:hover{border-color:var(--paper)}:focus-visible{outline:3px solid var(--pa
 <div id="haut"><a href="./">Retour</a><button id="cam2" hidden>Caméra</button><div id="retour" hidden><video id="cam" playsinline muted autoplay aria-label="Ta caméra"></video></div></div>
 <div id="compte" aria-hidden="true"></div>
 <div id="bas" hidden><div id="sonsG" role="group" aria-label="Sons et gestes"></div><p id="dit" role="status"></p><div id="cmd"><button id="refaire" hidden>Refaire</button><button id="film" aria-label="Filmer"><i></i></button><button id="revoir" class="fort" hidden>Revoir</button><button id="envoie" hidden>Partager</button></div></div>
-<section id="debut"><h1>Le boss copie tes mouvements</h1><p>Parle, grimace, hoche la tête, ferme le poing : il fait pareil, et chaque geste lance un son.</p><button id="go" class="fort">Allumer ma caméra</button><button id="sansCam">Juste jouer les sons</button><p id="note">Ton image reste sur ton téléphone, ton visage n’est jamais envoyé.</p></section>
+<section id="debut"><h1>Le boss copie tes mouvements</h1><p>Parle, grimace, bouge les mains : il fait pareil. Tes mouvements jouent des notes, et la lumière les suit.</p><button id="go" class="fort">Allumer ma caméra</button><button id="sansCam">Juste jouer les sons</button><p id="note">Ton image reste sur ton téléphone, ton visage n’est jamais envoyé.</p></section>
 <div hidden><header><button id="son"></button><button id="plein"></button></header><p id="etat"></p><button id="techno"></button><button id="lofi"></button><button id="morceau"></button><button id="micro"></button><input type="file" id="fichier"><nav id="jeu"></nav><dialog id="menu"><button id="ferme"></button><div id="liste"></div></dialog></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="modele.js"></script>
@@ -41,6 +41,7 @@ button:hover{border-color:var(--paper)}:focus-visible{outline:3px solid var(--pa
 <script>P.studio=1;document.getElementById('vue').prepend(ren.domElement)</script>
 <script src="sortie.js"></script>
 <script src="scene.js"></script>
+<script src="notes.js"></script>
 <script src="tempo.js"></script>
 <script src="emotes.js"></script>
 <script src="copie.js"></script>

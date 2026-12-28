@@ -2,7 +2,7 @@
 const VER='0.10.32',MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER,MOD='https://storage.googleapis.com/mediapipe-models/';
 const dit=(t,ms)=>{$('dit').textContent=t;dit.occupe=ms!==undefined;clearTimeout(dit.x);if(ms)dit.x=setTimeout(()=>{dit.occupe=false;$('dit').textContent=etatTexte()},ms)};
 let etat='attente',prise=null,fv=null,hv=null,cap=null,base=null,vus=0,perdu=0,tour2=0,film=null,energie=0,macro=-1,coupes=0;
-let conseil=0;const etatTexte=()=>etat==='direct'?(conseil%4===3?'Appuie sur le bouton rouge pour filmer':base?GESTES[(conseil-floor(conseil/4))%GESTES.length].slice(1).join(' : '):'Touche un son, il réagit'):etat==='revoit'?'Il refait ta performance':'';
+let conseil=0;const etatTexte=()=>etat==='direct'?(conseil%4===3?'Appuie sur le bouton rouge pour filmer':base?(conseil%4===1?['Monte et descends les mains : tu joues des notes','Bouge vite : les notes sont plus fortes','Tourne la tête : clochettes'][floor(conseil/4)%3]:GESTES[(conseil-floor(conseil/4))%GESTES.length].slice(1).join(' : ')):conseil%2?'Touche un son, il réagit':'Glisse ton doigt sur lui : tu joues des notes'):etat==='revoit'?'Il refait ta performance':'';
 setInterval(()=>{if(etat==='direct'&&!perdu){conseil++;if(!dit.occupe)$('dit').textContent=etatTexte()}},3400);
 // geste → son. L'ordre est celui des pastilles.
 const GESTES=[['kick','Hoche la tête','Kick'],['cri','Ouvre grand la bouche','Cri'],['charley','Cligne des yeux','Charley'],['clap','Clin d’œil','Clap'],['oh','Lève les sourcils','Montée'],['basse','Fronce les sourcils','Basse'],['cloches','Souris','Cloches'],['coeurs','Fais un bisou','Bisou'],['scratch','Secoue la tête','Scratch'],['boom','Ferme le poing','Boum'],['zap','Ouvre la main','Zap'],['sirene','Lève les deux mains','Sirène']],pastille={};
@@ -10,8 +10,20 @@ for(const[n,g,s]of GESTES){const b=document.createElement('button');b.textConten
 const DIRECT=()=>({n:'Direct',d:1e9,k:{},e:[],v:1});
 const REPOS={};for(const n in PISTE)REPOS[n]=repos(n);Object.assign(REPOS,{danse:.35,jauge:12,lidG:.08,lidD:.08});
 const but={...REPOS},cur={...REPOS},dernier={};
-function sonne(n,main){const t=ST.t;if(!main&&temps-(dernier[n]??-9)<({cri:.9,sirene:2.2,cloches:1.6,coeurs:1.2,basse:1,oh:1})[n]||temps-(dernier[n]??-9)<.12)return;dernier[n]=temps;ST.s.e.push([t+1e-4,n]);if(ST.s.e.length>400)ST.s.e.shift();energie=min(100,energie+(n==='charley'?3:n==='kick'?5:9));
+function sonne(n,main){const t=ST.t;if(!main&&temps-(dernier[n]??-9)<({cri:.9,sirene:2.2,cloches:1.6,coeurs:1.2,basse:1,oh:1})[n]||temps-(dernier[n]??-9)<.12)return;dernier[n]=temps;ST.s.e.push([t+1e-4,n]);borne2();energie=min(100,energie+(n==='charley'?3:n==='kick'?5:9));
  const b=pastille[n];b.classList.add('joue');clearTimeout(b.x);b.x=setTimeout(()=>b.classList.remove('joue'),190);if(main&&n==='cri'){but.mh=.36;setTimeout(()=>{if(!base)but.mh=.05},650)}}
+const borne2=()=>{if(etat!=='filme'&&ST.s.e.length>300)ST.s.e.splice(0,100)};
+/* Notes : la hauteur de la main choisit la note, la vitesse du geste choisit la force. Main immobile = silence. */
+const etN={g:{i:-1,t:-9,x:0,y:0,s:0},d:{i:-1,t:-9,x:0,y:0,s:0},t:{i:-1,t:-9,x:0,y:0,s:0}};let doigt=null;
+function noteDe(q,x,y,h,dt,vivant,seuilV,pause){const n=etN[q];if(!vivant){n.i=-1;n.s=0;n.x=x;n.y=y;return}if(n.i<0){n.i=max(0,min(9,Math.round(h)));n.x=x;n.y=y;return}
+ const v=Math.hypot(x-n.x,y-n.y)/max(.004,dt);n.x=x;n.y=y;n.s+=(v-n.s)*min(1,dt*14);const j=max(0,min(9,abs(h-n.i)>.62?Math.round(h):n.i)),neuf=j!==n.i,dep=temps-n.t;
+ if(neuf?dep>.085&&n.s>seuilV*.5:dep>pause&&n.s>seuilV*2.2){n.i=j;n.t=temps;ST.s.e.push([ST.t+1e-4,(n.s>seuilV*3?q.toUpperCase():q)+j]);borne2();energie=min(100,energie+1.1)}}
+function joueCorps(dt){for(const[q,i]of[['g',0],['d',1]]){const y=cur[q+'y']-cur.my*AMP;noteDe(q,cur[q+'x'],y,(y+1.9)/4.5*9,dt,doigt&&doigt.i===i||!!base&&temps-mv[i].vu<.3,1.1,.24)}
+ const mains2=temps-min(9e9,max(mv[0].vu,mv[1].vu))<.3;noteDe('t',cur.ry*1.6,cur.rx*1.6,4.5+cur.ry*7.5-cur.rx*5,dt,!!base&&perdu<6&&!mains2,.75,.4)}
+// sans caméra : le doigt sur l'écran fait bouger la main et joue
+$('vue').addEventListener('pointerdown',e=>{if(etat==='revoit'||base)return;doigt={id:e.pointerId,i:e.clientX>innerWidth/2?1:0};$('vue').setPointerCapture(e.pointerId);suisDoigt(e)});
+$('vue').addEventListener('pointermove',e=>{if(doigt?.id===e.pointerId)suisDoigt(e)});for(const n of['pointerup','pointercancel'])$('vue').addEventListener(n,()=>{if(!doigt)return;const s=doigt.i?'d':'g';for(const a of['x','y','z','r'])but[s+a]=REPOS[s+a];but[doigt.i?'ouvD':'ouvG']=0;doigt=null});
+function suisDoigt(e){const s=doigt.i?'d':'g',h=Math.tan(cam.fov*PI/360)*(cam.position.z-2.6);but[s+'x']=(e.clientX/innerWidth*2-1)*h*cam.aspect-(doigt.i?.28:-.28);but[s+'y']=(1-e.clientY/innerHeight*2)*h+.1;but[s+'z']=2.6;but[s+'r']=0;but[doigt.i?'ouvD':'ouvG']=1}
 // un geste ne compte qu'une fois : il faut revenir sous le seuil bas pour le refaire
 const arme={};const seuil=(n,v,h,b)=>{if(!arme[n]&&v>h){arme[n]=1;sonne(n)}else if(arme[n]&&v<b)arme[n]=0};
 
@@ -50,6 +62,7 @@ P.vue=(p,dt)=>{if(etat!=='direct'&&etat!=='filme')return finRevoir();if(base||en
  energie=max(0,energie-dt*4.5);but.jauge=macro>=0?100:max(8,energie);but.lave=max(.95*S(energie,55,95),macro>=0?1:0);but.poil=but.lave*.7;but.fou=max(0,cur.fou-dt*2);if(ST.t-(dernier.sireneT??-9)<1.4)but.fou=1;
  if(!base){but.ry=.16*sin(temps*.9);but.rx=.05*sin(temps*1.7);but.rz=.06*sin(temps*1.3)}
  for(const n in but){const v=VIT[n]||12;cur[n]+=(but[n]-cur[n])*(1-Math.exp(-v*dt))}
+ joueCorps(dt);
  // à 100, la barre explose et il casse l'écran, tout en continuant à te copier
  if(energie>=99&&macro<0){macro=0;const t=ST.t;for(const[d,n]of[[.02,'barre'],[.9,'coupD'],[1.3,'coupG'],[1.8,'vitre'],[1.85,'cri'],[8,'recolle']])ST.s.e.push([t+d,n]);dernier.cri=temps}
  const v={...cur};delete v.sym;delete v.tient;if(macro>=0){macro+=dt;const o=E(macro,1.85,2.5,7.4,8.3),rc=E(macro,.2,.9,8,9.1),Z=DR-dOut-.4;v.recul=rc;v.corne=rebond(macro*1.4)*(1-S(macro,7.6,8.3));v.glisse=lerp(cur.glisse,Z+cur.glisse*.8,o);for(const s of['g','d']){v[s+'z']+=o*Z}v.mx*=1-.4*o;if(macro>10){macro=-1;energie=0}}
@@ -72,6 +85,7 @@ $('revoir').onclick=revoit;$('refaire').onclick=direct;
 $('envoie').onclick=async()=>{const u=location.href.replace(/studio(\.html)?([?#].*)?$/,'')+'#scene='+await enLien(prise);try{if(navigator.share)await navigator.share({title:'Le boss me copie',url:u});else{await navigator.clipboard.writeText(u);dit('Lien copié',2500)}}catch(e){if(e.name!=='AbortError'){try{await navigator.clipboard.writeText(u);dit('Lien copié',2500)}catch{dit('Impossible de copier le lien ici',3000)}}}};
 
 /* Allumage */
+allumeProjos();
 function lanceSon(){if(!ac)initSon();sonOn=true;ac.resume();sortie.gain.value=.8}
 function ouvre(){$('debut').hidden=true;$('bas').hidden=false;prise=valide(lisLS('boss-perf',null));direct()}
 $('sansCam').onclick=()=>{lanceSon();ouvre();$('cam2').hidden=false};$('cam2').onclick=()=>{$('cam2').hidden=true;$('bas').hidden=true;$('debut').hidden=false};

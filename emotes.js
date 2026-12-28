@@ -112,7 +112,7 @@ function pasDe(dt){DT=dt;temps+=dt;avant=tm;tm+=dt;
  regards.forEach((r,i)=>{r.rotation.y=p.lx-(i?1:-1)*.12*p.jk*(1-abs(p.lx))+souris.sx*.35;r.rotation.x=-p.ly*.8+souris.sy*.25});
  pupilles.forEach(o=>{const k=lerp(1,1.3,p.red);o.scale.set(k,k,.75)});
  {const ouv=cl>.88?.06:lerp(1,.3,min(cl,.6)/.6),pan=(temps%5.3)<.13&&!p.fou&&p.charge<.05?.15:1,col=[1,lerp(.965,.42,p.red),lerp(.79,.3,p.red)];
-  verres.forEach(v=>{const u=v.userData,o=p.fou?1:ouv,w=v.material.uniforms,a=min(1,max(max(0,-p.br)*3.6,p.lave*.95)*(cl>.88?0:1));w.a.value=a;const li=u.s<0?p.lidG:p.lidD;w.o.value=li===undefined?max(o,a*.95):p.fou?1:max(.05,1-1.05*li);w.c.value.set(col[0]*pan,lerp(col[1],.24,p.lave)*pan,lerp(col[2],.08,p.lave)*pan);v.visible=w.o.value>.03;
+  verres.forEach(v=>{const u=v.userData,o=p.fou?1:ouv,w=v.material.uniforms,a=min(1,max(max(0,-p.br)*3.6,p.lave*.95)*(cl>.88?0:1));w.a.value=a;const li=u.s<0?p.lidG:p.lidD;w.o.value=li===undefined?max(o,a*.95):p.fou?1:max(.05,1-1.05*li);w.c.value.set(col[0]*pan,lerp(col[1],.24,p.lave)*pan,lerp(col[2],.08,p.lave)*pan);if(P.oeil>.02){w.c.value.lerp(P.oeilC,min(1,P.oeil*1.2)*(1-.5*p.lave))}v.visible=w.o.value>.03;
    u.l.material.color.setRGB(col[0]*.8*pan,lerp(col[1]*.6,.12,p.lave)*pan,lerp(col[2]*.5,.02,p.lave)*pan);u.l.scale.set(1.25+.7*p.lave,.35+.8*o+.5*p.lave,1)})}
  REGARD.set(p.lx+souris.sx*.9+(p.gazx||0),-p.ly*.8-souris.sy*.7+(p.gazy||0)).clampScalar(-1,1);
  symM.forEach((m,i)=>{const y=Array.isArray(p.sym)?p.sym[i]:p.sym;m.visible=!!y&&!p.fou;if(m.visible){m.material.map=symTex[y];m.scale.set(p.symT*(1.25-.25*P.sy),p.symT*P.sy,1);m.rotation.z=(i?-1:1)*p.symR}});bulle.visible=p.bulle>.02;bulle.scale.setScalar(max(.01,p.bulle*2));

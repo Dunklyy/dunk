@@ -187,7 +187,7 @@ function majSortie(dt,p){const o=max(p.out,p.recul);cadre.visible=p.recul>.001||
  tronc.visible=p.out>.05;if(tronc.visible){bA.set(0,-1.35,min(1.2,M.position.z-.6));bW.set(0,-2.5,-.5).applyMatrix4(M.matrixWorld);tendre(tronc,bW,bA,1)}
  chT+=dt;const e=chT/.7;choc.visible=e<1;if(e<1){choc.scale.setScalar(.2+chV*(1-(1-e)**3));choc.material.opacity=(1-e)**2*.8}
  eclat*=Math.exp(-7*dt);if(eclat<.004)eclat=0;$('flash').style.opacity=eclat.toFixed(3);$('voile').style.opacity=(min(1,max(p.lave*.75,ec100()))*(.85+.15*sin(temps*6))).toFixed(3);
- const u=led.material.uniforms;u.w.value=onde;u.r.value=max(p.lave*.9,0);u.n.value=p.nuit;rim.color.set('#ff6a3d').lerp(ROUGE,p.lave);rim.intensity=3.2+3*p.lave+2*p.fou;rimB.intensity=5.5*(1-.7*p.nuit)*(1-.5*p.lave);voix(mode==='scene'&&ST.s?.v&&ST.joue?p:null);key.intensity=2.6*(1-.75*p.nuit)}
+ const u=led.material.uniforms;u.w.value=onde;u.r.value=max(p.lave*.9,0);u.n.value=p.nuit;rim.color.set('#ff6a3d').lerp(ROUGE,p.lave);rim.intensity=3.2+3*p.lave+2*p.fou;rimB.intensity=5.5*(1-.7*p.nuit)*(1-.5*p.lave);voix(mode==='scene'&&ST.s?.v&&ST.joue?p:null);majNotes(dt,p);key.intensity=2.6*(1-.75*p.nuit)}
 const ec100=()=>mode==='sort'?0:max(0,(pw-88)/12)*.35;
 
 /* ---------- Tape-le : chaque coup l'énerve ---------- */
