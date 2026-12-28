@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Régie du boss</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Space Grotesk';font-weight:500;font-display:block;src:url(lib/SpaceGrotesk-500.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;font-display:block;src:url(lib/SpaceGrotesk-700.woff2) format('woff2')}
+:root{color-scheme:dark;--c1:#ff4a1c;--c2:#2f5bff;--papier:#fffbe6;--gris:#a7a49a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#000;color:var(--papier);font:500 16px/1.35 'Space Grotesk',system-ui,sans-serif;padding:24px;display:grid;grid-template-columns:minmax(260px,5fr) 7fr;gap:28px;align-content:start;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--papier);outline-offset:2px}
+#vue{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0c0c0c}
+#niveau{display:block;width:100%;height:44px;margin-top:8px}
+#etat{min-height:44px;margin:10px 0 0;color:var(--gris)}#etat.dit{color:var(--papier);font-weight:700}
+#bpm{display:flex;align-items:baseline;gap:12px;margin:6px 0 10px;font-variant-numeric:tabular-nums}#bpm b{font-size:64px;line-height:1;letter-spacing:-.04em}#bpm i{width:18px;height:18px;background:var(--c1);opacity:calc(.12 + .88*var(--bat,0))}
+h2{margin:0 0 8px;font-size:15px;font-weight:500;color:var(--gris)}section+section{margin-top:20px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px}
+.g button,.t button{min-height:52px;padding:6px 12px;background:#1b1b19;border:0;border-left:5px solid #0000;font-weight:700;text-align:left}
+.g button:hover,.t button:hover{background:#33322e}.g button.on{border-color:var(--c1);background:#33322e}.g button:active,.t button:active{background:var(--papier);color:#000}
+kbd{float:right;font:500 13px/1.7 'Space Grotesk',sans-serif;color:var(--gris)}
+#couleurs button{padding:0;min-height:44px;border-left:0;border-bottom:5px solid #0000}#couleurs button.on{border-color:var(--papier)}#couleurs i{display:block;height:39px;background:linear-gradient(100deg,var(--a) 50%,var(--b) 50.4%)}
+.t{display:flex;gap:4px;flex-wrap:wrap}.t button{flex:1 1 110px}
+#monte{position:relative;width:100%;min-height:92px;border:0;background:#1b1b19;font-weight:700;font-size:26px;text-align:left;padding:0 20px;overflow:hidden;touch-action:none}
+#monte::before{content:"";position:absolute;inset:0;background:var(--c1);transform:scaleX(var(--m,0));transform-origin:0 50%}#monte span,#monte kbd{position:relative}#monte kbd{line-height:34px}
+#jeu{grid-column:1/-1}#jeu .g button{font-weight:500;min-height:44px}
+label{display:flex;gap:12px;align-items:baseline;color:var(--gris);font-size:15px}input{flex:1;background:none;border:0;border-bottom:2px solid #ffffff60;padding:6px 0;font-weight:700;font-size:19px;color:var(--papier)}input:focus{outline:0;border-color:var(--c1)}
+#midi[aria-pressed=true]{background:var(--c1);color:#000}.perdu>:not(#gauche){opacity:.3;pointer-events:none}
+@media(max-width:720px){body{grid-template-columns:1fr;padding:16px}}
+</style>
+</head>
+<body class="perdu">
+<div id="gauche">
+ <img id="vue" alt="Ce que voit le public" hidden><canvas id="niveau" width="640" height="88" aria-hidden="true"></canvas>
+ <p id="etat" role="status">En attente de la scène…</p>
+ <div id="bpm"><b>--</b><span id="mode">BPM</span><i></i></div>
+ <div class="t"><button data-m="tempo">Taper<kbd>T</kbd></button><button data-m="recale">Recaler<kbd>R</kbd></button><button data-m="tempoAuto">Auto<kbd>A</kbd></button></div>
+ <div class="t" style="margin-top:4px"><button id="midi" aria-pressed="false">Relier un contrôleur MIDI</button></div>
+</div>
+<div id="droite">
+ <section><button id="monte"><kbd>Espace</kbd><span>Montée : maintiens, puis lâche</span></button></section>
+ <section><h2>Décor</h2><div class="g" id="decors"></div></section>
+ <section><h2>Effets</h2><div class="g" id="effets"></div></section>
+ <section><h2>Couleurs</h2><div class="g" id="couleurs"></div></section>
+ <section><label>Nom sur scène <input id="nom" maxlength="18" autocomplete="off" spellcheck="false"></label></section>
+ <section id="sources" hidden><h2>Le son</h2><div class="t"><button data-s="ordi">Son du Mac</button><button data-s="techno">Techno maison</button><button data-s="stop">Couper</button></div></section>
+</div>
+<section id="jeu"><h2>Emotes</h2><div class="g"></div></section>
+<script>
+const $=i=>document.getElementById(i),mac=window.webkit?.messageHandlers?.boss,envoie=o=>{o.de='regie';mac?mac.postMessage({a:'relais',vers:'scene',m:JSON.stringify(o)}):opener?.postMessage(o,'*')};
+let pret=false,vu=0,barres=[];const px=$('niveau').getContext('2d');
+function pose(z,l){z.replaceChildren(...l.map(o=>{const b=document.createElement('button');b.dataset.m=o.m;if(o.a){const i=document.createElement('i');i.style.setProperty('--a',o.a);i.style.setProperty('--b',o.b);b.append(i);b.setAttribute('aria-label',o.l)}else b.textContent=o.t;if(o.k){const k=document.createElement('kbd');k.textContent=o.k;b.append(k)}return b}))}
+window.bossRecoit=o=>{if(typeof o==='string')o=JSON.parse(o);if(o.de!=='scene')return;vu=performance.now();document.body.classList.remove('perdu');
+ if(o.lots){pret=true;pose($('decors'),o.lots.decors);pose($('couleurs'),o.lots.couleurs);pose($('effets'),o.lots.effets.filter(b=>b.m!=='monte'));pose(document.querySelector('#jeu .g'),o.lots.jeu);$('nom').value=o.nom;$('sources').hidden=!o.mac;return}
+ const on=new Set(o.on);on.add('emote-'+o.mode);for(const b of document.querySelectorAll('.g button')){const v=on.has(b.dataset.m);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)}
+ $('midi').setAttribute('aria-pressed',o.apprend);$('midi').textContent=o.apprend?'Terminer':'Relier un contrôleur MIDI';
+ if(o.vue){$('vue').src=o.vue;$('vue').hidden=false}
+ const e=o.etat||(o.ecoute?'':'Aucun son. Choisis une source sur la scène.');$('etat').textContent=e;$('etat').classList.toggle('dit',!!o.etat);
+ $('bpm').firstElementChild.textContent=o.bpm||'--';$('mode').textContent=!o.bpm?'BPM, il cherche':o.manuel?'BPM, calé à la main':'BPM, trouvé tout seul';$('bpm').style.setProperty('--bat',o.bat.toFixed(2));$('monte').style.setProperty('--m',o.montee.toFixed(2));
+ const r=document.documentElement.style;r.setProperty('--c1',o.c[0]);r.setProperty('--c2',o.c[1]);px.clearRect(0,0,640,88);px.fillStyle=o.c[0];const n=o.bandes.length,l=640/n;o.bandes.forEach((v,i)=>{const h=Math.max(3,v*.88);px.fillRect(i*l,88-h,l-4,h)})};
+addEventListener('message',e=>{if(e.source===opener)bossRecoit(e.data)});
+addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-s]');if(!b)return;if(b.dataset.s)envoie({source:b.dataset.s});else if(b.dataset.m!=='tempo')envoie({m:b.dataset.m});b.blur()});
+document.querySelector('[data-m=tempo]').onpointerdown=()=>envoie({m:'tempo'}); // au contact, pas au relâchement : plus précis
+let tient=false;const monte=()=>{if(!tient){tient=true;envoie({touche:'espace',v:1})}},lache=()=>{if(tient){tient=false;envoie({touche:'espace',v:0})}};
+$('monte').onpointerdown=monte;for(const e of['pointerup','pointercancel','blur'])addEventListener(e,lache);
+$('midi').onclick=()=>envoie({midi:1});
+$('nom').oninput=()=>envoie({nom:$('nom').value});$('nom').onkeydown=e=>{if(e.key==='Enter')$('nom').blur()};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target===$('nom'))return;const k=e.key.toLowerCase();if(k===' '){e.preventDefault();monte();return}if(e.repeat||'pmh'.includes(k))return;if(/^([0-9a-z]|arrowleft|arrowright)$/.test(k)){e.preventDefault();envoie({touche:k})}});
+addEventListener('keyup',e=>{if(e.key===' ')lache()});
+setInterval(()=>{envoie({la:!pret});if(performance.now()-vu>2500){pret=false;document.body.classList.add('perdu');$('etat').textContent='En attente de la scène…'}},800);envoie({la:true});
+</script>
+</body>
+</html>

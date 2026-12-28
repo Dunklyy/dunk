@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le boss de fin, version scène</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Space Grotesk';font-weight:500;font-display:block;src:url(lib/SpaceGrotesk-500.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;font-display:block;src:url(lib/SpaceGrotesk-700.woff2) format('woff2')}
+:root{color-scheme:dark;--c1:#ff4a1c;--c2:#2f5bff;--papier:#fffbe6;--gris:#a7a49a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--papier);font:500 16px/1.4 'Space Grotesk',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--papier);outline-offset:3px}
+#voile,#flash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0}#voile{background:radial-gradient(circle at 50% 45%,#0000 38%,#ff260055 78%,#c40000b0)}#flash{background:#fff3dc}
+.hors{position:fixed;left:-9999px;top:0;width:10px;height:10px;overflow:hidden;visibility:hidden}
+
+/* écran de départ */
+#depart{position:fixed;z-index:5;inset:0 auto 0 0;width:min(560px,100%);padding:clamp(24px,5vh,64px) clamp(24px,4vw,72px);display:flex;flex-direction:column;justify-content:flex-end;gap:22px;background:linear-gradient(90deg,#000 45%,#000c 72%,#0000);overflow:auto;transition:opacity .5s,transform .5s cubic-bezier(.3,0,.2,1)}
+.lance #depart{opacity:0;transform:translateX(-40px);pointer-events:none;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s}
+h1{margin:0;font-size:clamp(34px,4.4vw,60px);line-height:.98;letter-spacing:-.035em;max-width:9em}
+#sources{margin:0;padding:0;list-style:none;border-top:1px solid #ffffff38}
+#sources li{border-bottom:1px solid #ffffff38}
+#sources button{width:100%;display:grid;gap:2px;text-align:left;background:none;border:0;padding:14px 0;min-height:64px;transition:padding .18s}
+#sources b{font-size:21px;line-height:1.2}#sources small{color:var(--gris);font-size:15px}
+#sources button:hover{padding-left:14px;background:var(--papier);color:#000}#sources button:hover small{color:#333}
+#ordi b{font-size:27px;color:var(--c1)}#sources #ordi:hover b{color:#000}
+#entrees{display:grid;gap:4px;padding:0 0 14px}#entrees button{min-height:44px;padding:8px 12px;border:1px solid #ffffff50}#entrees button:hover{padding-left:12px}
+.champ{display:flex;align-items:baseline;gap:12px;font-size:15px;color:var(--gris)}
+.champ input{flex:1;background:none;border:0;border-bottom:2px solid #ffffff60;padding:6px 0;font-weight:700;font-size:20px;color:var(--papier);-webkit-user-select:text;user-select:text}.champ input:focus{outline:0;border-color:var(--c1)}
+
+.champ button{background:none;border:0;border-bottom:2px solid #ffffff60;padding:6px 0;min-height:40px;font-weight:700;color:var(--papier)}.champ button:hover{border-color:var(--c1)}#ligneLogo{margin:-14px 0 0;gap:18px}
+
+/* message */
+#etat{position:fixed;z-index:4;left:50%;top:28px;translate:-50% 0;margin:0;padding:10px 18px;background:var(--papier);color:#000;font-weight:700;max-width:calc(100% - 32px);text-align:center}#etat:empty{display:none}
+
+/* régie : apparaît quand la souris bouge */
+#regie{position:fixed;z-index:3;inset:auto 0 0;padding:56px 28px 20px;background:linear-gradient(#0000,#000d 45%,#000);display:grid;gap:14px;transition:opacity .4s,transform .4s cubic-bezier(.3,0,.2,1);opacity:0;pointer-events:none;transform:translateY(24px)}
+.lance:not(.calme) #regie{opacity:1;pointer-events:auto;transform:none}
+.lance.calme{cursor:none}
+.lance.deporte #regie{opacity:0;pointer-events:none}
+.apprend #regie button{outline:1px dashed #ffffff70;outline-offset:-3px}.apprend #regie button.vise{background:var(--c1);color:#000}
+#tempo{min-width:104px;text-align:left;font-variant-numeric:tabular-nums}#tempo i{display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--c1);opacity:calc(.2 + .8*var(--bat,0))}
+.rang{display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap}
+.lot{display:flex;align-items:center;gap:2px}.lot>span{font-size:14px;color:var(--gris);margin-right:8px}
+#regie button{background:none;border:0;border-bottom:2px solid #0000;min-height:40px;padding:0 9px;font-weight:700;white-space:nowrap}
+#regie button:hover{background:#ffffff26}#regie button[aria-pressed=true]{border-color:var(--c1);color:var(--c1)}
+#regie kbd{font:500 12px/1 'Space Grotesk',sans-serif;color:var(--gris);margin-left:6px}
+#couleurs button{padding:0 5px}#couleurs i{display:block;width:34px;height:20px;background:linear-gradient(100deg,var(--a) 50%,var(--b) 50.5%)}
+#jeu{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;mask:linear-gradient(90deg,#000 calc(100% - 60px),#0000);padding-right:60px}#jeu::-webkit-scrollbar{display:none}#jeu button{flex:none;font-weight:500}
+#niveau{width:132px;height:26px;margin-left:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+dialog{width:min(760px,calc(100% - 24px));max-height:min(84%,720px);margin:auto;padding:0 28px 28px;border:0;background:var(--papier);color:#0a0a0a;overflow:auto}dialog::backdrop{background:#000b}
+.tete{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:20px 0 12px;background:var(--papier)}h2{margin:0;font-size:28px;letter-spacing:-.02em}h3{margin:16px 0 6px;font-size:16px}
+dialog button{background:none;border:0;border-bottom:2px solid #0a0a0a;font-weight:700;min-height:40px;padding:0 6px}dialog button:hover{background:#0a0a0a;color:var(--papier)}dialog :focus-visible{outline-color:#0a0a0a}
+#liste .lot{flex-wrap:wrap;gap:4px 14px}#liste .lot button{font-weight:500;border-bottom-width:1px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:9px 22px;margin:0}dt{font-weight:700}dd{margin:0}
+</style>
+</head>
+<body>
+<main id="depart">
+ <h1>Mets du son, il s’occupe du reste.</h1>
+ <label class="champ">Nom sur scène <input id="nom" maxlength="18" autocomplete="off" spellcheck="false" value="ROSSI*"></label>
+ <p class="champ" id="ligneLogo"><span>Ou ton logo</span><button id="logo">Choisir une image</button><button id="sansLogo" hidden>Reprendre le nom</button></p>
+ <ul id="sources">
+  <li><button id="ordi" aria-pressed="false"><b>Le son de l’ordi</b><small id="aideOrdi">Spotify, YouTube, ton logiciel de mix : tout ce qui sort du Mac</small></button></li>
+  <li id="liEntree"><button id="entree"><b>Une entrée audio</b><small>Table de mixage, carte son, micro</small></button><div id="entrees" hidden></div></li>
+  <li><button id="morceau" aria-pressed="false"><b>Un morceau</b><small>Choisis un fichier, ou glisse-le ici</small></button></li>
+  <li><button id="techno" aria-pressed="false"><b>Techno maison</b><small>La démo, sans rien brancher</small></button></li>
+ </ul>
+</main>
+
+<p id="etat" role="status"></p>
+
+<section id="regie" aria-label="Régie">
+ <div class="rang"><div class="lot" id="decors"><span>Décor</span></div><div class="lot" id="couleurs"><span>Couleurs</span></div><div class="lot" id="lotTempo"><span>Tempo</span><button id="tempo" title="Tape en rythme, quatre fois"><i></i><b>auto</b><kbd>T</kbd></button><button id="recale" title="À presser sur le premier temps">Recaler<kbd>R</kbd></button><button id="tempoAuto">Auto<kbd>A</kbd></button></div></div>
+ <div class="rang"><div class="lot" id="effets"><span>Effets</span>
+  <button id="monte">Montée<kbd>Espace</kbd></button><button data-e="laser">Lasers<kbd>L</kbd></button><button data-e="echo">Écho<kbd>E</kbd></button><button data-e="kaleido">Kaléido<kbd>K</kbd></button><button data-e="noir">Noir<kbd>N</kbd></button><button data-e="jauge">Jauge<kbd>J</kbd></button></div>
+  <canvas id="niveau" width="264" height="52" style="position:static" aria-hidden="true"></canvas>
+  <div class="lot"><button id="midi">MIDI<kbd>M</kbd></button><button id="apart">Régie à part<kbd>P</kbd></button><button id="source">Changer de son</button><button id="plein">Plein écran<kbd>F</kbd></button><button id="aide">Touches<kbd>H</kbd></button></div></div>
+ <nav id="jeu" aria-label="Emotes"></nav>
+</section>
+
+<div id="voile" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
+<div class="hors" aria-hidden="true"><button id="son" tabindex="-1">Son</button><button id="micro" tabindex="-1">Micro</button><button id="lofi" tabindex="-1">Chill</button><input type="file" id="fichier" accept="audio/*,video/*" tabindex="-1"><input type="file" id="fichierLogo" accept="image/*" tabindex="-1"></div>
+<dialog id="menu" aria-labelledby="mt"><div class="tete"><h2 id="mt">Toutes les emotes</h2><button id="ferme">Fermer</button></div><div id="liste"></div></dialog>
+<dialog id="touches" aria-labelledby="tt"><div class="tete"><h2 id="tt">Les touches</h2><button id="fermeT">Fermer</button></div>
+<dl><dt>Espace</dt><dd>Maintiens pour faire monter, lâche pour le drop</dd><dt>1 à 5</dt><dd>Changer de décor</dd><dt>0</dt><dd>Les décors tournent tout seuls</dd><dt>C</dt><dd>Couleurs suivantes</dd><dt>L</dt><dd>Lasers : allumés, éteints, automatiques</dd><dt>E</dt><dd>Écho</dd><dt>K</dt><dd>Kaléidoscope</dd><dt>N</dt><dd>Écran noir</dd><dt>← →</dt><dd>Emote précédente, emote suivante</dd><dt>T</dt><dd>Tape le tempo, quatre fois en rythme</dd><dt>R</dt><dd>Recaler sur le premier temps</dd><dt>A</dt><dd>Il retrouve le tempo tout seul</dd><dt>P</dt><dd>Régie dans une fenêtre à part</dd><dt>M</dt><dd>Relier un contrôleur MIDI</dd><dt>X</dt><dd>Il casse l’écran</dd><dt>J</dt><dd>Montrer la jauge du boss</dd><dt>F</dt><dd>Plein écran</dd><dt>Clic sur le boss</dt><dd>Tu le tapes</dd><dt>Clic maintenu ailleurs</dt><dd>Les projecteurs suivent ta souris</dd></dl></dialog>
+
+<script src="lib/three.js"></script>
+<script src="modele.js"></script>
+<script src="boss.js"></script>
+<script src="sortie.js"></script>
+<script src="scene.js"></script>
+<script src="notes.js"></script>
+<script src="tempo.js"></script>
+<script src="emotes.js"></script>
+<script src="spectacle.js"></script>
+<script src="ordi.js"></script>
+</body>
+</html>
