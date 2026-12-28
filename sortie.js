@@ -71,8 +71,8 @@ const titreJ=new T.Mesh(new T.PlaneGeometry(JL,JL*72/768),new T.MeshBasicMateria
 const chauffe=lueur(jauge,'#ff5a1a',1,[0,0,.12]);chauffe.renderOrder=27;
 const ETEINT=new T.Color('#2a2648'),BLANC=new T.Color('#fffbe6'),TJ=[[.36,'#5c85ff'],[.6,'#fffbe6'],[.84,'#ffb03a'],[2,'#ff4a26']].map(([k,c])=>[k,new T.Color(c)]);
 let pic=0,vuT='';
-function majJauge(dt,p){pic=max(pw,pic-14*dt);const v=pw,su=p.surch,t=su>.3?(su>.95?'MAX !':'Surchauffe'):PALIERS[min(5,palier(min(100,v)))][2],n=su>.95?'!!!':String(Math.round(v)),cle=t+n+(su>.3);
- if(cle!==vuT){vuT=cle;ng.clearRect(0,0,768,72);ng.font='700 54px "Space Grotesk",Arial,sans-serif';ng.textBaseline='alphabetic';ng.lineJoin='round';ng.lineWidth=13;ng.strokeStyle='#0d0b1c';for(const[s,x,al]of[[t,12,'left'],[n,756,'right']]){ng.textAlign=al;ng.strokeText(s,x,54);ng.fillStyle=su>.3?'#ff6a3d':'#fffbe6';ng.fillText(s,x,54)}nt.needsUpdate=true}
+function majJauge(dt,p){pic=max(pw,pic-14*dt);const v=pw,su=p.surch,t=su>.3?(su>.95?'MAX !':'Surchauffe'):surTempo()?HUMEURS[max(0,TP.hum)][0]+' · '+Math.round(TP.bpm)+' BPM':ecoute&&ecoute!=='tape'&&TP.debut&&temps-TP.debut<14?'J’écoute le tempo…':PALIERS[min(5,palier(min(100,v)))][2],n=su>.95?'!!!':String(Math.round(v)),cle=t+n+(su>.3);
+ if(cle!==vuT){vuT=cle;ng.clearRect(0,0,768,72);ng.font='700 54px "Space Grotesk",Arial,sans-serif';ng.textBaseline='alphabetic';ng.lineJoin='round';ng.lineWidth=13;ng.strokeStyle='#0d0b1c';for(const[s,x,al]of[[t,12,'left'],[n,756,'right']]){ng.textAlign=al;ng.strokeText(s,x,54);ng.fillStyle=su>.3?'#ff6a3d':al==='left'&&surTempo()?['#8fb0ff','#ffd75a','#ff6a3d'][max(0,TP.hum)]:'#fffbe6';ng.fillText(s,x,54)}nt.needsUpdate=true}
  const tremble=max(0,(v-86)/14)*(1+2.2*su)*AMP,q=Math.round(pic/4)-1;
  barreaux.forEach((m,i)=>{const on=min(1,max(0,v/4-i)),k=i/24,c=TJ.find(x=>k<x[0])[1];m.material.color.copy(ETEINT).lerp(c,on);if(i===q&&on<.5)m.material.color.copy(BLANC);if(su>0)m.material.color.lerp(BLANC,su*(.35+.35*sin(temps*21+i*.9)))});
  const b=p.bris,rf=p.refait;debris.forEach((d,i)=>{const e=1-S(rf,d.o*.55,d.o*.55+.42),k=b*e*(e+.25)/1.25,s=k<=0?1:0;

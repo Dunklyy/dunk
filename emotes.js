@@ -59,28 +59,38 @@ Object.assign(SUITE,{
  roi(p){const k=S(tm,.2,1)**2;p.roi=k;p.rx=-.1+.1*E(tm,.95,1.05,1.1,1.4);p.ry=.2*sin(tm*1.3);p.lid=.45;p.mw=.27;p.mh=.055;p.sym=tm>1.1&&tm<2.2?'etoile':null;quand(1,()=>{sfx.sacre();conf(26,0,1.4)});quand(2.6,()=>conf(18,0,1.4));mains(p,tm>1.2?[-1.7,-.2,1.3,-.2]:null,tm>1.2?[1.7,-.2,1.3,.2]:null);if(tm>5)suivant()},
  scanner(p){const k=E(tm,.5,.7,4.2,4.5);p.fins=k;p.ry=.5*sin(tm*1.6)*k;p.rx=.1*sin(tm*2.3)*k;p.charge=.35*k;p.mw=.2;p.mh=.035;p.lid=0;repete(.4,sfx.bip,.5,4.3);if(tm>4.9)suivant()}
 });
+Object.assign(SUITE,{trkl(p){const t=tm,T=surTempo()?60/TP.bpm:.75,cy=T*max(8,Math.round(8.5/T/4)*4),k=E(t,.1,1,cy*3+1.2,cy*3+2),u=(t-2.1)%cy,on=t>2.1&&t<cy*3+1.2?1:0,b=sin(ph*PI);
+ p.jk=k;p.jd=V(.62,-.06,.8);p.brule=.12+.6*min(1,t/(cy*3));p.feu=S(t,1.7,2);p.bk=E(t,.5,.95,1.75,2.2);p.fl=E(t,1.12,1.2,1.8,1.95);quand(1.05,()=>{sfx.clic();P.et=1});quand(1.2,()=>sfx.feu());
+ const taf=on*E(u,.1,.5,2.1,2.4);p.taf=taf;p.creux=.7*taf;p.mw=lerp(.2,.13,k);p.mh=lerp(.05,.085,k);p.lid=.52+.2*taf;p.rx=-.1*taf+.05*abs(b)*(1-taf);p.rz=.09*b;p.mx=.09*b;p.my=-.05+.04*abs(b);p.br=.05;p.gonfle=on*.5*S(u,.4,2.2)*(1-S(u,3,5));p.red=.3*S(t,4,14);p.nuit=.16*k;p.ry=.12*sin(t*.5);
+ if(on&&u<DT&&t>2.2)sfx.taf(2);if(on)crache2(p,u,2.75,2.7);if(random()<.7*DT)jette('note',R(1.7),.7,1.4,R(.25),.5,0,{t:.3,n:.5,vie:2.6});if(t>cy*3+2)suivant()}});
+function crache2(p,u,a,d){const k=E(u,a,a+.35,a+d-.6,a+d);p.mw=lerp(p.mw,.16,k);p.mh=lerp(p.mh,.13,k);p.rx-=.16*k;p.lid=lerp(p.lid,.7,k);if(u>=a&&u-DT<a)sfx.crache(d);if(k>.15&&random()<34*DT*k)bouffe(2,bw,V(dir.x*.8,dir.y+.28,dir.z),{vit:1.7,e:.2,t:.14,g:1.7,vie:3,a:.2,up:.55})}
+NOMS.trkl='Fume tranquille';JAUGE.trkl=20;
 Object.assign(NOMS,{chante:'Karaoké',guitare:'Air guitare',robot:'Robot',vague:'La vague',helico:'Hélicoptère',glow:'Bâtons néon',salto:'Salto',toupie:'Toupie',muscles:'Muscles',clin:'Clin d’œil',baille:'Bâille',peur:'Peur',vomi:'Vomi arc-en-ciel',perplexe:'Perplexe',non:'Non non non',gele:'Gelé',chaud:'Trop chaud',eternue:'Atchoum',cafe:'Café',pizza:'Pizza',selfie:'Selfie',bombe:'Bombe de peinture',pouf:'Disparaît',geant:'Géant',mini:'Mini boss',artifice:'Feu d’artifice',crachefeu:'Crache du feu',foudre:'Foudre',roi:'Le roi',scanner:'Scanner'});
 Object.assign(JAUGE,{chante:50,guitare:72,robot:46,vague:42,helico:75,glow:64,salto:73,toupie:68,muscles:60,clin:26,baille:8,peur:40,vomi:58,perplexe:18,non:38,gele:12,chaud:44,eternue:54,cafe:32,pizza:28,selfie:36,bombe:50,pouf:48,geant:89,mini:30,artifice:74,crachefeu:87,foudre:89,roi:71,scanner:78});
-const GROUPES=[['Fume, boit et mange',['joint','puff','vodka','cafe','pizza']],['Musique et danse',['headbang','danse','mains','scratch','dab','vibe','chante','guitare','robot','vague','glow','helico','toupie','salto']],['Humeurs',['rire','pleure','rage','coeur','choc','dodo','clin','baille','peur','perplexe','non','muscles']],['Délires',['thune','cerveau','glitch','selfie','bombe','pouf','mini','artifice','vomi','gele','chaud','eternue']],['Pouvoirs de boss',['sort','fou','levite','crachefeu','foudre','geant','roi','scanner']]];
+const GROUPES=[['Fume, boit et mange',['trkl','joint','puff','vodka','cafe','pizza']],['Musique et danse',['headbang','danse','mains','scratch','dab','vibe','chante','guitare','robot','vague','glow','helico','toupie','salto']],['Humeurs',['rire','pleure','rage','coeur','choc','dodo','clin','baille','peur','perplexe','non','muscles']],['Délires',['thune','cerveau','glitch','selfie','bombe','pouf','mini','artifice','vomi','gele','chaud','eternue']],['Pouvoirs de boss',['sort','fou','levite','crachefeu','foudre','geant','roi','scanner']]];
 const TOUTES=GROUPES.flatMap(g=>g[1]);
 FILE.push(...TOUTES.filter(m=>!FILE.includes(m)));
 
 /* ---------- Il écoute : puissance de 0 à 100 et réactions ---------- */
 const PALIERS=[[12,['dodo','baille'],'Dort'],[34,['vibe','coeur','cafe','clin','perplexe','pizza'],'Tranquille'],[56,['danse','scratch','dab','thune','robot','vague','chante','selfie','bombe','pouf'],'Il chauffe'],[76,['headbang','mains','rire','guitare','glow','salto','toupie','helico','muscles','artifice','roi'],'En feu'],[90,['rage','cerveau','levite','glitch','crachefeu','foudre','geant','scanner'],'Enragé'],[101,['fou'],'Boss de fin']];
 const palier=v=>PALIERS.findIndex(p=>v<p[0]);
-let pw=20,ecoute=null,pulse=0,ph=0,A=1,dernCoup=0,ref=-30,basL=0,agit=0,dbT=-90,fond=-50,dbL=-60,attente=0,niveau=-1,force=null;
+let humE=-1,pw=20,ecoute=null,pulse=0,ph=0,A=1,dernCoup=0,ref=-30,basL=0,agit=0,dbT=-90,fond=-50,dbL=-60,attente=0,niveau=-1,force=null;
 const ondes=new Float32Array(2048),spectre=new Uint8Array(1024);
 function mesure(dt){let but=0;if(force!==null)but=force;else if(ecoute==='tape')but=calmeToi(dt);else if(sonOn&&oreille&&ac.state==='running'){oreille.getFloatTimeDomainData(ondes);oreille.getByteFrequencyData(spectre);
   let e=0;for(const v of ondes)e+=v*v;const db=10*Math.log10(e/ondes.length+1e-9),plancher=ecoute==='micro'?-26:-34;dbT=max(db,dbT-16*dt);ref=max(plancher,db,ref-.5*dt);
   let b=0;for(let i=1;i<9;i++)b+=spectre[i]/2040;const saut=max(0,b-basL);basL+=(b-basL)*min(1,dt*(b>basL?14:7));
-  if(saut>.07&&temps-dernCoup>.34){dernCoup=temps;pulse=1;agit=min(1.1,agit+.42)}
+  if(saut>.07&&temps-dernCoup>.34){dernCoup=temps;if(!TP.ok)pulse=1;agit=min(1.1,agit+.42)}
   if(ecoute==='micro'){ // le micro se règle seul : « fond » suit le bruit de la pièce, « ref » le son le plus fort récent
-   fond=min(-42,db<fond?lerp(fond,db,min(1,dt*3)):fond+.9*dt);if(db-dbL>5&&db>fond+9&&temps-dernCoup>.34){dernCoup=temps;pulse=1;agit=min(1.1,agit+.42)}dbL+=(db-dbL)*min(1,dt*6)}
-  agit*=Math.exp(-.8*dt);const bas=ecoute==='micro'?fond+7:ref-24,haut=ecoute==='micro'?max(ref,bas+20):ref,n=min(1,max(0,(dbT-bas)/(haut-bas)));but=dbT<(ecoute==='micro'?-75:-58)?0:min(100,n**1.8*66+min(1,agit)*n*46)}
+   fond=min(-42,db<fond?lerp(fond,db,min(1,dt*3)):fond+.9*dt);if(db-dbL>5&&db>fond+9&&temps-dernCoup>.34){dernCoup=temps;if(!TP.ok)pulse=1;agit=min(1.1,agit+.42)}dbL+=(db-dbL)*min(1,dt*6)}
+  agit*=Math.exp(-.8*dt);const bas=ecoute==='micro'?fond+7:ref-24,haut=ecoute==='micro'?max(ref,bas+20):ref,n=min(1,max(0,(dbT-bas)/(haut-bas)));but=dbT<(ecoute==='micro'?-75:-58)?0:min(100,n**1.8*66+min(1,agit)*n*46);const fort=ecoute==='micro'?dbT>fond+6&&dbT>-68:dbT>-52;suisTempo(dt,fort,n);if(TP.ok&&fort)but=visee(n);else if(TP.debut&&temps-TP.debut<8)but=min(but,48)}
  pw+=(but-pw)*min(1,dt*(ecoute==='tape'?9:but>pw?1.9:1.05));pulse*=Math.exp(-6*dt)}
-function choisit(n){niveau=n;attente=0;const L0=ecoute==='tape'?TAPE[n]:n===5?[temps<(P.repos||0)?'fou':'sort']:PALIERS[n][1],l=L0.filter(m=>m!==mode||L0.length===1);lance(l[floor(random()*l.length)])}
-function suivant(){if(P.cuisson){P.cuisson=2;return}if(ecoute)choisit(palier(pw));else if(calme)lance('vibe');else{fil=(fil+1)%FILE.length;if(FILE[fil]==='sort'&&temps<(P.repos||0))fil=(fil+1)%FILE.length;lance(FILE[fil])}}
-function reagit(dt){if(mode==='sort'||mode==='scene')return;const n=palier(pw);attente=n!==niveau?attente+dt:0;
+// musique chill : il fume. Sinon, les emotes du palier.
+let fume=0;const CHILL=['trkl','puff','trkl','vibe'];
+function choisit(n){niveau=n;attente=0;if(surTempo()&&TP.hum===0&&n<3){lance(CHILL[fume++%CHILL.length]);humE=0;return}humE=surTempo()?TP.hum:-1;const L0=ecoute==='tape'?TAPE[n]:n===5?[temps<(P.repos||0)?'fou':'sort']:PALIERS[n][1],l=L0.filter(m=>m!==mode||L0.length===1);lance(l[floor(random()*l.length)])}
+function suivant(){if(P.cuisson){P.cuisson=2;return}if(ecoute)choisit(niv());else if(calme)lance('vibe');else{fil=(fil+1)%FILE.length;if(FILE[fil]==='sort'&&temps<(P.repos||0))fil=(fil+1)%FILE.length;lance(FILE[fil])}}
+const niv=()=>{const n=palier(pw);return!surTempo()?n:TP.hum===1?2:TP.hum===2?max(3,n):min(n,1)};
+function reagit(dt){if(mode==='sort'||mode==='scene')return;const n=niv();
+ if(surTempo()&&TP.hum===0&&humE===0){attente=0;return}if(surTempo()&&TP.hum!==humE&&tm>.6&&mode!=='fou')return choisit(n);attente=n!==niveau?attente+dt:0;
  if(mode==='fou'){if(ecoute&&pw>93&&tm>3&&temps>(P.repos||0))return choisit(5);if(pw>84){if(tm>8)tm=avant=2.6}else if(tm>1.4&&tm<8.9&&pw<76)tm=avant=8.9;return}
  if(attente>.45&&(tm>1.1||n===5))choisit(n)}
 let DT=1/60;
@@ -88,7 +98,7 @@ const paramsVides=()=>({jk:0,bk:0,pk:0,vk:0,fl:0,feu:0,taf:0,brule:0,boit:0,mw:.
 function pasDe(dt){DT=dt;temps+=dt;avant=tm;tm+=dt;
  const p=paramsVides();const ec=ecoute&&ecoute!=='tape';U.t.value=temps;
  if(ecoute){mesure(dt);reagit(dt)}else if(mode!=='sort'&&mode!=='scene'){pw+=(JAUGE[mode]*(mode==='fou'?min(1,.55+tm*.36):1)-pw)*min(1,dt*2.2);pulse=0}
- A=ec?.55+pw/110:1;ph+=dt/BT*(ec?.45+pw/160:1);
+ A=ec?.55+pw/110:1;if(surTempo()&&sonOn){const T=60/TP.bpm,q=(ac.currentTime-TP.coup)/T,er=q-ph-Math.round(q-ph),a0=floor(ph);ph+=dt/T+er*min(1,dt*4);if(floor(ph)>a0)pulse=1}else ph+=dt/BT*(ec?.45+pw/160:1);
  const bat=1-(temps/BT)%1,beat=ec?pulse:bat*bat,rythme=ph*PI;
  SUITE[mode](p);fondu(p,dt);P.fou=p.fou;P.et=(P.et||0)*Math.exp(-14*dt);secoue*=Math.exp(-7*dt);P.fl=(P.fl||0)*Math.exp(-3*dt);
  const occupe=max(p.jk,p.pk,p.vk);souris.sx+=(souris.x-souris.sx)*min(1,dt*5);souris.sy+=(souris.y-souris.sy)*min(1,dt*5);
@@ -148,10 +158,11 @@ $('ferme').onclick=()=>$('menu').close();$('menu').onclick=e=>{if(e.target===$('
 // sources de son
 const lect=new Audio();lect.loop=true;let lectN=null,flux=null,microN=null;
 let finDis=0;const dis=(t,ms)=>{clearTimeout(finDis);$('etat').textContent=t;if(ms)finDis=setTimeout(()=>dis(''),ms)};
-function arrete(){if(!ecoute)return;if(ecoute==='tape'){ecoute=null;colere=0;return}ecoute=null;lect.pause();if(flux){flux.getTracks().forEach(t=>t.stop());microN.disconnect();flux=null}bruits.gain.value=1;prochain=0;dis('');$('micro').textContent='Mon micro';for(const i of['techno','morceau','micro'])$(i).setAttribute('aria-pressed','false')}
+function arrete(){if(!ecoute)return;if(ecoute==='tape'){ecoute=null;colere=0;return}ecoute=null;lect.pause();if(flux){flux.getTracks().forEach(t=>t.stop());microN.disconnect();flux=null}bruits.gain.value=1;prochain=0;dis('');$('micro').textContent='Mon micro';for(const i of['techno','lofi','morceau','micro'])$(i).setAttribute('aria-pressed','false')}
 function allume(){if(!ac)initSon();sonOn=true;ac.resume();$('son').textContent='Couper le son';$('son').setAttribute('aria-pressed','true')}
-function demarre(s){arrete();ecoute=s;$(s).setAttribute('aria-pressed','true');ref=s==='micro'?-20:-30;fond=-50;dbL=-60;dbT=-90;agit=basL=0;pw=min(pw,10);filtre.disconnect();filtre.connect(sortie);if(s==='techno'){filtre.connect(oreille);pas=0;prochain=0}choisit(0)}
+function demarre(s){arrete();ecoute=s;$(s).setAttribute('aria-pressed','true');ref=s==='micro'?-20:-30;fond=-50;dbL=-60;dbT=-90;agit=basL=0;humE=-1;if(ac)raz();pw=min(pw,10);filtre.disconnect();filtre.connect(sortie);if(s==='techno'||s==='lofi'){filtre.connect(oreille);pas=0;prochain=0}choisit(0)}
 $('techno').onclick=()=>{if(ecoute==='techno'){arrete();return suivant()}allume();demarre('techno')};
+$('lofi').onclick=()=>{if(ecoute==='lofi'){arrete();return suivant()}allume();demarre('lofi')};
 $('morceau').onclick=()=>{if(ecoute==='morceau'){arrete();return suivant()}$('fichier').click()};
 async function joue(f){if(!f)return;allume();try{if(lect.src)URL.revokeObjectURL(lect.src);lect.src=URL.createObjectURL(f);if(!lectN){lectN=ac.createMediaElementSource(lect);lectN.connect(oreille);lectN.connect(sortie)}await lect.play();demarre('morceau');await lect.play();dis('Il écoute '+f.name,5000)}catch(e){arrete();dis('Ce fichier ne se lit pas ici. Essaie un MP3.')}}
 $('fichier').onchange=e=>{joue(e.target.files[0]);e.target.value=''};
@@ -160,7 +171,7 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 const note=v=>{try{if(v===undefined)return sessionStorage.getItem('micro');v?sessionStorage.setItem('micro',v):sessionStorage.removeItem('micro')}catch(e){}};
 $('micro').onclick=async()=>{if(ecoute==='micro'){arrete();return suivant()}allume();dis('Autorise le micro pour qu’il t’écoute.');const deja=note();note('1');
  try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'Absent'};const f=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  note('');demarre('micro');flux=f;microN=ac.createMediaStreamSource(f);microN.connect(oreille);bruits.gain.value=0;$('micro').textContent='Couper le micro';f.getAudioTracks()[0].onended=()=>{if(ecoute==='micro'){arrete();suivant();dis('Le micro s’est coupé.')}};dis('Il t’écoute : parle, crie ou mets du son. Rien n’est enregistré.',6000)}
+  note('');demarre('micro');flux=f;microN=ac.createMediaStreamSource(f);microN.connect(oreille);bruits.gain.value=0;$('micro').textContent='Stop micro';f.getAudioTracks()[0].onended=()=>{if(ecoute==='micro'){arrete();suivant();dis('Le micro s’est coupé.')}};dis('Mets de la musique : il cherche le tempo. Rien n’est enregistré.',6000)}
  catch(e){console.warn('micro',e.name,e.message);if(e.name!=='NotAllowedError')note('');dis(e.name==='NotFoundError'?'Aucun micro trouvé sur cet appareil.':e.name==='NotReadableError'?'Le micro est déjà pris par une autre appli. Ferme-la et réessaie.':'Micro bloqué. Autorise-le pour ce site dans les réglages de ton navigateur, puis réessaie.')}};
 addEventListener('keydown',e=>{const m={1:'joint',2:'puff',3:'vodka',4:'fou',5:'sort'}[e.key];if(m)$(m).click()});
 $('son').onclick=()=>{if(!ac)initSon();sonOn=!sonOn;sonOn?ac.resume():ac.suspend();$('son').textContent=sonOn?'Couper le son':'Mettre le son';$('son').setAttribute('aria-pressed',sonOn)};
@@ -169,6 +180,6 @@ if(!document.fullscreenEnabled)$('plein').hidden=true;
 // boucle, avec baisse de définition si l'appareil rame
 let der=0,lent=0,arret=false;
 function boucle(n){if(arret)return;requestAnimationFrame(boucle);const dt=min(.05,(n-der)/1000||.016);der=n;lent=lerp(lent,dt,.04);if(lent>.03&&ren.getPixelRatio()>.8){ren.setPixelRatio(ren.getPixelRatio()*.8);taille();lent=.016}pasDe(dt);ren.render(sc,cam)}
-lance('joint');demarreScene();dis('Tape sur lui pour l’énerver',9000);note('');requestAnimationFrame(boucle);
+lance('joint');demarreScene();dis('Fais-lui écouter de la musique : il suit le tempo',9000);note('');requestAnimationFrame(boucle);
 sc.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.isMeshBasicMaterial||m.isSpriteMaterial)m.toneMapped=false});
 window.mascotte={get pw(){return pw},get mode(){return mode},forcer(v,t){arret=true;for(const f of fu)f.v=0;ecoute='test';force=v;pw=v;choisit(palier(v));for(let i=0;i<t*60;i++)pasDe(1/60);ren.render(sc,cam)},aller(m,t){arret=true;ecoute=null;for(const f of fu)f.v=0;for(const b of bouts){b.v=0;b.s.visible=false}pw=JAUGE[m];lance(m);while(mode===m&&tm<t)pasDe(1/60);ren.render(sc,cam)}};

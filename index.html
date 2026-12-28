@@ -29,14 +29,14 @@ dialog{width:min(860px,calc(100% - 24px));max-height:min(80%,680px);margin:auto;
 #voile,#flash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0}#voile{background:radial-gradient(circle at 50% 45%,#0000 38%,#ff260055 78%,#c40000b0)}#flash{background:#fff3dc}
 .vole{transition:transform .9s cubic-bezier(.15,.7,.3,1),opacity .7s ease-in .25s!important;opacity:0;pointer-events:none!important}.vole *{pointer-events:none!important}.revient{transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .35s!important}
 #etat{margin:0 auto;padding:6px 14px;border-radius:12px;background:#0d0b1ce6;max-width:calc(100% - 32px);text-align:center}#etat:empty{display:none}
-@media(max-width:480px){h1{font-size:18px}button{padding:0 13px;font-size:15px}header button{padding:0 11px;font-size:14px}#sons span{width:100%;text-align:center}}
+@media(max-width:480px){h1{font-size:18px}button{padding:0 13px;font-size:15px}header button{padding:0 11px;font-size:14px}#sons{gap:6px;padding:0 8px}#sons button{padding:0 11px}#sons span{width:100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header><h1>Le boss de fin pète un câble</h1><div><button id="son" aria-pressed="false">Mettre le son</button><button id="plein">Plein écran</button></div></header>
 <section id="bas"><p id="etat" role="status">Il monte sur scène…</p>
-<div id="sons" role="group" aria-label="Fais-lui écouter du son"><span>Fais-lui écouter</span><button id="techno" aria-pressed="false">Techno</button><button id="morceau" aria-pressed="false">Ton morceau</button><button id="micro" aria-pressed="false">Mon micro</button><input type="file" id="fichier" accept="audio/*,video/*" hidden></div>
+<div id="sons" role="group" aria-label="Fais-lui écouter du son"><span>Fais-lui écouter</span><button id="micro" aria-pressed="false">Mon micro</button><button id="lofi" aria-pressed="false">Chill</button><button id="techno" aria-pressed="false">Techno</button><button id="morceau" aria-pressed="false">Mon son</button><input type="file" id="fichier" accept="audio/*,video/*" hidden></div>
 <nav id="jeu" aria-label="Emotes"></nav></section>
 <div id="voile" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
 <dialog id="menu" aria-labelledby="mt"><div class="tete"><h2 id="mt">Toutes les emotes</h2><button id="ferme">Fermer</button></div><div id="liste"></div></dialog>
@@ -45,6 +45,7 @@ dialog{width:min(860px,calc(100% - 24px));max-height:min(80%,680px);margin:auto;
 <script src="boss.js"></script>
 <script src="sortie.js"></script>
 <script src="scene.js"></script>
+<script src="tempo.js"></script>
 <script src="emotes.js"></script>
 </body>
 </html>

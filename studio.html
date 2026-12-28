@@ -34,13 +34,14 @@ button:hover{border-color:var(--paper)}:focus-visible{outline:3px solid var(--pa
 <div id="compte" aria-hidden="true"></div>
 <div id="bas" hidden><div id="sonsG" role="group" aria-label="Sons et gestes"></div><p id="dit" role="status"></p><div id="cmd"><button id="refaire" hidden>Refaire</button><button id="film" aria-label="Filmer"><i></i></button><button id="revoir" class="fort" hidden>Revoir</button><button id="envoie" hidden>Partager</button></div></div>
 <section id="debut"><h1>Le boss copie tes mouvements</h1><p>Parle, grimace, hoche la tête, ferme le poing : il fait pareil, et chaque geste lance un son.</p><button id="go" class="fort">Allumer ma caméra</button><button id="sansCam">Juste jouer les sons</button><p id="note">Ton image reste sur ton téléphone, ton visage n’est jamais envoyé.</p></section>
-<div hidden><header><button id="son"></button><button id="plein"></button></header><p id="etat"></p><button id="techno"></button><button id="morceau"></button><button id="micro"></button><input type="file" id="fichier"><nav id="jeu"></nav><dialog id="menu"><button id="ferme"></button><div id="liste"></div></dialog></div>
+<div hidden><header><button id="son"></button><button id="plein"></button></header><p id="etat"></p><button id="techno"></button><button id="lofi"></button><button id="morceau"></button><button id="micro"></button><input type="file" id="fichier"><nav id="jeu"></nav><dialog id="menu"><button id="ferme"></button><div id="liste"></div></dialog></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="modele.js"></script>
 <script src="boss.js"></script>
 <script>P.studio=1;document.getElementById('vue').prepend(ren.domElement)</script>
 <script src="sortie.js"></script>
 <script src="scene.js"></script>
+<script src="tempo.js"></script>
 <script src="emotes.js"></script>
 <script src="copie.js"></script>
 </body>

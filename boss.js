@@ -251,7 +251,12 @@ const sfx={
  zap(){osc('sawtooth',900+random()*1200,120,.18,.13)}};
 // techno maison : [mesures, volume, filtre, grosse caisse, basse, charley, caisse claire, mélodie]
 const MORCEAU=[[3,.12,900,0,0,1,0,0],[4,.32,1200,1,0,1,0,0],[6,.6,3200,1,1,1,1,0],[3,.09,1400,0,0,1,0,1],[2,.55,5000,0,0,1,2,0],[9,1.15,15000,1,1,1,1,1],[1,.1,500,0,0,1,0,0]],MES=MORCEAU.reduce((a,m)=>a+m[0],0);
-function musique(){if(!sonOn||(ecoute&&ecoute!=='techno'&&ecoute!=='tape'))return;const t0=ac.currentTime;if(prochain<t0-.3)prochain=t0+.05;
+const ACC=[[196,246.9,293.7,370],[174.6,220,261.6,329.6],[146.8,185,220,277.2],[164.8,207.7,246.9,293.7]];
+function lofi(){const t0=ac.currentTime,Q=60/76/4;if(prochain<t0-.3)prochain=t0+.05;zik.gain.setTargetAtTime(.75,t0,.1);filtre.frequency.setTargetAtTime(3800,t0,.2);const o=zik;while(prochain<t0+.14){const k=pas%16,m=floor(pas/16)%4,t=prochain+(k%2?Q*.22:0);
+ if(k===0||k===10||k===7&&m%2)osc('sine',110,42,.3,1.05,{t,o});if(k===4||k===12){souffle('bandpass',1500,900,.16,.75,{t,o,q:.8});osc('triangle',210,150,.1,.35,{t,o})}if(k%2===0)souffle('highpass',7000,6000,.045,k%4?.2:.12,{t,o});
+ if(k===0||k===10)ACC[m].forEach((f,i)=>{osc('sine',f,f,k?.9:1.9,.17,{t:t+i*.012,o,a:.012});osc('triangle',f*2,f*2,k?.4:.8,.03,{t:t+i*.012,o,a:.012})});if(k===0||k===6||k===10)osc('sine',ACC[m][0]/2,ACC[m][0]/2,.5,.42,{t,o,a:.01});if([3,6,11,14].includes(k)&&(pas*7+m)%5<2)osc('sine',ACC[m][(pas*3)%4]*2,ACC[m][(pas*3)%4]*2,.5,.09,{t,o,a:.01});
+ if(random()<.5)souffle('highpass',5000,4000,.012,.12*random(),{t:t+random()*Q,o});prochain+=Q;pas++}}
+function musique(){if(sonOn&&ecoute==='lofi')return lofi();if(!sonOn||(ecoute&&ecoute!=='techno'&&ecoute!=='tape'))return;const t0=ac.currentTime;if(prochain<t0-.3)prochain=t0+.05;
  while(prochain<t0+.12){const t=prochain,k=pas%4;let m=[0,.5,P.fou>.5?14000:mode==='fou'?1500:650,1,1,1,1,P.fou>.5?1:0];
   if(ecoute==='techno'){let x=(pas/16)%MES;for(m of MORCEAU){if(x<m[0])break;x-=m[0]}}
   if(P.muet){m=[0,.0001,200,0,0,0,0,0]}zik.gain.setTargetAtTime(m[1],t,.04);filtre.frequency.setTargetAtTime(m[2],t,.1);const o=zik;
