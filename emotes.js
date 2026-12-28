@@ -97,17 +97,17 @@ function pasDe(dt){DT=dt;temps+=dt;avant=tm;tm+=dt;
  H.rotation.set(p.rx+souris.sy*.14*(1-p.fou)+secoue*.42*AMP+beat*.05*AMP*vif*(1-occupe)+ressorts.rx.x,ressorts.ry.x+p.ry+souris.sx*.3*(1-p.fou)+(1-occupe)*(1-p.fou)*.06*sin(temps*.9),ressorts.rz.x+p.rz+(1-occupe)*(1-p.fou)*.05*AMP*vif*sin(rythme));
  // visage
  bouche.scale.set(p.mw,p.mh,1);bouche.position.y=-.57-.45*max(0,p.mh-.1);dents.visible=langue.visible=p.mh>.12;crocs.forEach(c=>c.visible=p.mh>.12);visageRage(p);
- for(const j of joues){const s=1+.42*p.gonfleJ-.22*p.creux;j.scale.set(s,s,s)}
  blanc.forEach(b=>b.material.color.setRGB(1,1-.42*p.red,1-.4*p.red));
  const cl=(temps%3.7<.12&&!p.fou)?1:p.lid;paupieres.forEach(l=>l.rotation.x=lerp(-.75,1.35,cl>.88?1:min(cl,.44)));
  regards.forEach((r,i)=>{r.rotation.y=p.lx-(i?1:-1)*.12*p.jk*(1-abs(p.lx))+souris.sx*.35;r.rotation.x=-p.ly*.8+souris.sy*.25});
  pupilles.forEach(o=>{const k=lerp(1,1.3,p.red);o.scale.set(k,k,.75)});
  {const ouv=cl>.88?.06:lerp(1,.3,min(cl,.6)/.6),pan=(temps%5.3)<.13&&!p.fou&&p.charge<.05?.15:1,col=[1,lerp(.965,.42,p.red),lerp(.79,.3,p.red)];
-  verres.forEach(v=>{const u=v.userData,o=p.fou?1:ouv,w=v.material.uniforms,a=min(1,max(max(0,-p.br)*3.6,p.lave*.95)*(cl>.88?0:1));w.a.value=a;w.o.value=max(o,a*.95)*(1-.0*a);w.c.value.set(col[0]*pan,lerp(col[1],.24,p.lave)*pan,lerp(col[2],.08,p.lave)*pan);v.visible=w.o.value>.03;
+  verres.forEach(v=>{const u=v.userData,o=p.fou?1:ouv,w=v.material.uniforms,a=min(1,max(max(0,-p.br)*3.6,p.lave*.95)*(cl>.88?0:1));w.a.value=a;const li=u.s<0?p.lidG:p.lidD;w.o.value=li===undefined?max(o,a*.95):p.fou?1:max(.05,1-1.05*li);w.c.value.set(col[0]*pan,lerp(col[1],.24,p.lave)*pan,lerp(col[2],.08,p.lave)*pan);v.visible=w.o.value>.03;
    u.l.material.color.setRGB(col[0]*.8*pan,lerp(col[1]*.6,.12,p.lave)*pan,lerp(col[2]*.5,.02,p.lave)*pan);u.l.scale.set(1.25+.7*p.lave,.35+.8*o+.5*p.lave,1)})}
+ REGARD.set(p.lx+souris.sx*.9+(p.gazx||0),-p.ly*.8-souris.sy*.7+(p.gazy||0)).clampScalar(-1,1);
  symM.forEach((m,i)=>{const y=Array.isArray(p.sym)?p.sym[i]:p.sym;m.visible=!!y&&!p.fou;if(m.visible){m.material.map=symTex[y];m.scale.set(p.symT*(1.25-.25*P.sy),p.symT*P.sy,1);m.rotation.z=(i?-1:1)*p.symR}});bulle.visible=p.bulle>.02;bulle.scale.setScalar(max(.01,p.bulle*2));
  lambeaux.forEach(o=>o.rotation.z=o.userData.z*(1-.35*p.cape)+(.1+.16*max(p.fou,p.cape))*sin(temps*(1.6+3*p.fou)+o.userData.k));
- sourcils.forEach((b,i)=>{const s=i?1:-1;b.position.y=.5+max(0,p.br)*.4;b.rotation.z=PI/2-s*(p.br<0?p.br*2.6:-.12)});
+ sourcils.forEach((b,i)=>{const s=i?1:-1;b.position.y=.5+max(0,p.br)*.5+min(0,p.br)*.25;b.rotation.z=s*(p.br<0?-p.br*1.5:-p.br*.3)});
  sc.updateMatrixWorld(true);bouche.getWorldPosition(bw);F.getWorldQuaternion(qH);dir.set(0,-.16,1).applyQuaternion(qH);bw.addScaledVector(dir,.03);
  // mains libres : posées sur les platines, elles glissent vers leur cible, et les bras suivent
  const loin=abs(p.tourn)>.05||abs(p.mr)>.5||p.esc<.97||p.roi>0&&p.roi<.3||p.brasBas;
@@ -137,7 +137,7 @@ function pasDe(dt){DT=dt;temps+=dt;avant=tm;tm+=dt;
  key.color.set('#fff4ea').lerp(vert,p.fou*.35).lerp(glace,p.froid*.85).lerp(braiseC,p.brulant*.7);rim.intensity=.9+1.6*p.fou;
  const sh=(p.fou*.05+P.fl*.12+secoue*.02)*AMP;camera(p,dt,sh);majJauge(dt,p);majSortie(dt,p);musique();P.vue?.(p,dt)}
 const vert=new T.Color('#ffb08a'),glace=new T.Color('#3f86ff'),braiseC=new T.Color('#ff5a1a');let dist=9;const HAUT=.36;
-function taille(){const[w,h]=P.zone?P.zone():[innerWidth,innerHeight];ren.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(cam.fov*PI/360);dist=max(13.2,4.3/(2*t*cam.aspect)+1);cam.updateProjectionMatrix();cadrage(t);fm.uniforms.h.value=ren.domElement.height/(2*t)}
+function taille(){const[w,h]=P.zone?P.zone():[innerWidth,innerHeight];ren.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(cam.fov*PI/360);dist=max(13.2,4.3/(2*t*cam.aspect)+1);if(P.studio){const k=w<h?.055:.03;cam.setViewOffset(w,h,0,h*k,w,h)}cam.updateProjectionMatrix();cadrage(t);fm.uniforms.h.value=ren.domElement.height/(2*t)}
 addEventListener('resize',taille);taille();
 addEventListener('pointermove',e=>{souris.x=e.clientX/innerWidth*2-1;souris.y=e.clientY/innerHeight*2-1});
 const joueE=i=>{arrete();fil=max(0,FILE.indexOf(i));lance(i)},bouton=(t,f,p,id)=>{const b=document.createElement('button');if(id)b.id=id;b.textContent=t;b.onclick=f;p.append(b);return b};
@@ -170,4 +170,5 @@ if(!document.fullscreenEnabled)$('plein').hidden=true;
 let der=0,lent=0,arret=false;
 function boucle(n){if(arret)return;requestAnimationFrame(boucle);const dt=min(.05,(n-der)/1000||.016);der=n;lent=lerp(lent,dt,.04);if(lent>.03&&ren.getPixelRatio()>.8){ren.setPixelRatio(ren.getPixelRatio()*.8);taille();lent=.016}pasDe(dt);ren.render(sc,cam)}
 lance('joint');demarreScene();dis('Tape sur lui pour l’énerver',9000);note('');requestAnimationFrame(boucle);
+sc.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.isMeshBasicMaterial||m.isSpriteMaterial)m.toneMapped=false});
 window.mascotte={get pw(){return pw},get mode(){return mode},forcer(v,t){arret=true;for(const f of fu)f.v=0;ecoute='test';force=v;pw=v;choisit(palier(v));for(let i=0;i<t*60;i++)pasDe(1/60);ren.render(sc,cam)},aller(m,t){arret=true;ecoute=null;for(const f of fu)f.v=0;for(const b of bouts){b.v=0;b.s.visible=false}pw=JAUGE[m];lance(m);while(mode===m&&tm<t)pasDe(1/60);ren.render(sc,cam)}};

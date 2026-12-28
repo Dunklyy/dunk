@@ -7,35 +7,52 @@ const R=(a=1)=>(random()*2-1)*a;
 
 /* ---------- Rendu, lumière, matières ---------- */
 const ren=new T.WebGLRenderer({antialias:true});
-ren.setPixelRatio(min(devicePixelRatio,2));document.body.prepend(ren.domElement);
+ren.setPixelRatio(min(devicePixelRatio,2));ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(ren.domElement);
 const sc=new T.Scene();sc.background=new T.Color('#0d0b1c');
 const cam=new T.PerspectiveCamera(32,1,.1,80);
-const key=new T.DirectionalLight('#fff4ea',2.6);key.position.set(-3,4,6);
-const rim=new T.DirectionalLight('#ff6a3d',.9);rim.position.set(5,1,-2);
-sc.add(key,rim,new T.HemisphereLight('#e9d5ff','#5b2a55',1.5));
-const deg=new T.DataTexture(new Uint8Array([95,165,235,255]),4,1,T.RedFormat);deg.minFilter=deg.magFilter=T.NearestFilter;deg.needsUpdate=true;
+const key=new T.DirectionalLight('#ffe9d6',2.6);key.position.set(-3.2,5.2,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0006;key.shadow.normalBias=.03;{const c=key.shadow.camera;c.left=-4.5;c.right=4.5;c.top=4;c.bottom=-5;c.near=.5;c.far=24}
+const rim=new T.DirectionalLight('#ff6a3d',.9);rim.position.set(6,2,-3.4);const rimB=new T.DirectionalLight('#4f7dff',5.5);rimB.position.set(-6,2.4,-3);
+const face=new T.PointLight('#ffd2b8',26,14,1.7);face.position.set(.8,-1.5,5.4);sc.add(face,key,rim,rimB,new T.HemisphereLight('#8d86c9','#3a1826',.55));
+// studio lumière invisible : c'est lui qui se reflète dans les lunettes, l'or et le nylon
+{const st=new T.Scene();st.background=new T.Color('#07060f');const p=(c,k,w,h,x,y,z)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);st.add(m)};
+ p('#fff1e0',9,5,3,-4,6,6);p('#ff5a28',9,2,8,8,1,-1);p('#3f6bff',9,2,8,-8,1,-1);p('#ffffff',5,.5,5,3.4,2,8);p('#6a4dff',1.6,14,2,0,-7,3);p('#ff8a5a',2,9,1.2,0,8,-4);const g=new T.PMREMGenerator(ren);sc.environment=g.fromScene(st,.03).texture;g.dispose()}
+const STD=(o={})=>{const{gradientMap,...q}=o;return new T.MeshStandardMaterial({roughness:.5,...q})},deg=null;
 let encre=false; // vrai pendant la construction du perso : ombre d'encre + liseré corail (droite) et bleu (gauche)
 const U={r:{value:0},t:{value:0},h:{value:0}}; // rage, temps, poils hérissés
 const POILS=`float fp=instanceMatrix[3][0]*7.+instanceMatrix[3][1]*5.;transformed.y*=1.+uH*(.5+.4*sin(fp*3.));transformed.x+=position.y*position.y*(.06+.1*uH)*sin(uT*(2.+7.*uH)+fp);`;
-const mat=(c,o={})=>{const{poil,...q}=o,m=new T.MeshToonMaterial({color:c,gradientMap:deg,...q});if(encre){const lv=c===PEAU||o.vertexColors?'1.':poil?'.0':'.45';m.onBeforeCompile=s=>{s.uniforms.uR=U.r;s.uniforms.uT=U.t;s.uniforms.uH=U.h;
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPo;uniform float uT,uH;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPo=position;'+(poil?POILS:''));
+const GRAIN={peau:['float dt(vec3 p){return n3(p*27.)*.4+n3(p*6.)*.75;}',.46,.018,1.],nylon:['float dt(vec3 p){return n3(p*vec3(5.,9.,5.))*1.;}',.4,.04,.45],drap:['float dt(vec3 p){return sin(p.x*80.+p.z*60.)*sin(p.y*80.)*.05;}',.9,.03,.45],poil:['',.78,0.,.0],lisse:['',.42,0.,.45]};
+const FR={j:{value:0},l:{value:0},c:{value:0},g:{value:0},b:{value:0}}; // visage : mâchoire, largeur, crocs, joues, sourcils
+const RIG=`uniform float fj,fl,fc,fg,fb;void rig(inout vec3 p,inout vec3 n){float X=abs(p.x),av=smoothstep(.35,.8,p.z),h=mix(.014,.44,smoothstep(.27,.66,X)),wj=smoothstep(-.583+h,-.583-h,p.y)*smoothstep(-.55,.15,p.z);
+ float lh=exp(-pow(X/.36,2.)*1.1)*av,up=exp(-pow((p.y+.5)/.13,2.))*lh*step(-.583,p.y),bas=exp(-pow((p.y+.67)/.12,2.))*lh*step(p.y,-.583);float cr=.55+.45*sin(X*9.);
+ p.y+=fc*(.115*up*cr-.10*bas);p.z+=fc*(.03*up-.035*bas);float ail=exp(-pow((X-.17)/.1,2.)-pow((p.y+.2)/.12,2.))*av;p.y+=fc*.045*ail;p.x+=sign(p.x)*fc*.03*ail;
+ float m=exp(-pow((p.y+.58)/.26,2.))*smoothstep(.45,.85,p.z);p.x*=1.+fl*m*.42;p.z-=fl*m*.05*X;p.y+=max(fl,0.)*.09*exp(-pow((X-.36)/.13,2.)-pow((p.y+.57)/.14,2.))*av;
+ vec3 q=vec3(X,p.y,p.z)-vec3(.52,-.46,.66);float k=exp(-dot(q,q)/.075);p+=n*k*fg*.2;q=vec3(X,p.y,p.z)-vec3(.45,-.22,.78);p+=n*exp(-dot(q,q)/.05)*(max(fl,0.)*.06+fc*.07);
+ float br=exp(-pow((p.y-.4)/.17,2.))*av;p.y+=br*(fb<0.?fb*.16*exp(-pow((X-.12)/.24,2.))-fb*.05*smoothstep(.35,.6,X):fb*.14);p.z+=br*max(-fb,0.)*.02*exp(-pow((X-.16)/.16,2.));
+ float an=fj*wj,cs=cos(an),sn=sin(an);vec3 o=vec3(0.,-.05,-.15),d=p-o;p=o+vec3(d.x,d.y*cs-d.z*sn,d.y*sn+d.z*cs);n=vec3(n.x,n.y*cs-n.z*sn,n.y*sn+n.z*cs);}`;
+const genre=(c,o)=>o.genre||(o.poil?'poil':c===PEAU?'peau':[VESTE,'#14141a','#1d1d25'].includes(c)?'nylon':[GRIS,'#25232e','#17161f','#23212c'].includes(c)?'drap':'lisse');
+const GRIS='#24232d';
+const mat=(c,o={})=>{if(!encre){const{ao:_x,...z}=o;return STD({color:c,...z})}const{poil,genre:_g,rig,ao:_a,...q}=o,ge=genre(c,o),[f,ru,am,lv0]=GRAIN[ge],lv=lv0.toFixed(2),m=STD({color:c,roughness:ru,...q});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uR:U.r,uT:U.t,uH:U.h,fj:FR.j,fl:FR.l,fc:FR.c,fg:FR.g,fb:FR.b});
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPo;varying float vHt;uniform float uT,uH;attribute float ao;varying float vAo;'+(rig?RIG:'')).replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(normal);'+(rig?'vec3 pR=position;rig(pR,objectNormal);':'')).replace('#include <begin_vertex>','vec3 transformed=vec3(position);vPo=position;vHt=position.y;vAo=ao;'+(rig?'transformed=pR;':'')+(poil?POILS:''));
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vPo;uniform float uR,uT;
+ varying vec3 vPo;varying float vHt,vAo;uniform float uR,uT;uniform mat3 normalMatrix;
  float h3(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
- float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`).replace('#include <opaque_fragment>',`
- float fr=1.-abs(dot(normalize(vViewPosition),normalize(normal)));float li=smoothstep(.52,.6,fr)*.75+smoothstep(.76,.82,fr)*.6;
- outgoingLight+=li*mix(mix(vec3(.13,.24,1.),vec3(1.,.05,.02),uR*.8),vec3(1.,.15,.04),smoothstep(-.12,.12,normal.x));
- if(uR>.01){vec3 lp=vPo*3.4+vec3(7.,3.,11.);float a1=n3(lp+n3(lp*2.1)*.7),fis=1.-smoothstep(.0,.055,abs(a1-.5)),zone=smoothstep(1.05-uR*1.1,1.2-uR*1.1,n3(vPo*1.7+5.));
-  float puls=.75+.25*sin(uT*9.+vPo.y*5.);outgoingLight+=${lv}*uR*(fis*zone*puls*vec3(2.6,.5,.05)+(1.-smoothstep(.0,.2,abs(a1-.5)))*zone*vec3(.45,.04,.0)+vec3(.10,.006,.0));}
- #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'encre'+lv+(poil?'p':'')}return m};
+ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ ${f}`).replace('#include <color_fragment>','#include <color_fragment>\n float occ='+(o.ao?'vAo':'1.')+';diffuseColor.rgb*=mix(.35,1.,occ);'+(poil?'diffuseColor.rgb*=mix(.22,1.25,smoothstep(0.,.9,vHt));':'')).replace('#include <normal_fragment_maps>',f?`float d0=dt(vPo),ep=.012;vec3 gr=vec3(dt(vPo+vec3(ep,0.,0.)),dt(vPo+vec3(0.,ep,0.)),dt(vPo+vec3(0.,0.,ep)))-d0;normal=normalize(normal-normalMatrix*gr/ep*${am.toFixed(3)}*faceDirection);`:'').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=occ;reflectedLight.indirectSpecular*=occ*occ;').replace('#include <opaque_fragment>',`
+ if(uR>.01&&${lv}>0.){vec3 lp=vPo*3.4+vec3(7.,3.,11.);float a1=n3(lp+n3(lp*2.1)*.7)+.05*n3(vPo*16.),fis=1.-smoothstep(.0,.045,abs(a1-.52)),zone=smoothstep(1.05-uR*1.1,1.2-uR*1.1,n3(vPo*1.7+5.));
+  float puls=.75+.25*sin(uT*9.+vPo.y*5.);outgoingLight*=1.-.6*(1.-smoothstep(.03,.12,abs(a1-.52)))*zone*uR;outgoingLight+=${lv}*uR*(fis*zone*puls*vec3(5.,.9,.08)+(1.-smoothstep(.0,.16,abs(a1-.52)))*zone*vec3(.7,.06,.0));}
+ #include <opaque_fragment>`)};m.customProgramCacheKey=()=>ge+(poil?'p':'')+(rig?'r':'')+(o.ao?'a':'');return m};
 const trait=(e,poil)=>{const m=new T.MeshBasicMaterial({color:'#1a0f1f',side:T.BackSide});m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uH=U.h;s.vertexShader=(poil?'uniform float uT,uH;\n':'')+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position+normal*${e.toFixed(4)};`+(poil?POILS:''))};m.customProgramCacheKey=()=>'t'+e.toFixed(4)+(poil?'p':'');return m};
 const traits={};
 // ajoute une forme avec son contour noir (o.t = épaisseur, 0 = sans)
 function add(p,geo,m,pos=[0,0,0],o={}){
   const me=new T.Mesh(geo,typeof m==='string'?mat(m):m);me.position.set(...pos);
   if(o.r)me.rotation.set(...o.r);if(o.s)me.scale.set(...o.s);
-  const e=o.t??.022;if(e)me.add(new T.Mesh(geo,traits[e]??=trait(e)));
+  me.castShadow=me.receiveShadow=encre&&!me.material.isMeshBasicMaterial;
   p.add(me);return me}
+const lisB=(s,K)=>new K(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+function sculpte(n,miroir){const d=SCULPT[n],q=lisB(d.p,Uint16Array),m=lisB(d.n,Int8Array),a=lisB(d.a,Uint8Array),t=lisB(d.t,Uint16Array).slice(),N=a.length,P3=new Float32Array(N*3),N3=new Float32Array(N*3),A=new Float32Array(N);
+ for(let i=0;i<N;i++){for(let k=0;k<3;k++){P3[i*3+k]=d.lo[k]+q[i*3+k]/65535*(d.hi[k]-d.lo[k]);N3[i*3+k]=m[i*3+k]/127}if(miroir){P3[i*3]*=-1;N3[i*3]*=-1}A[i]=a[i]/255}
+ if(miroir)for(let i=0;i<t.length;i+=3){const x=t[i];t[i]=t[i+1];t[i+1]=x}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P3,3));g.setAttribute('normal',new T.BufferAttribute(N3,3));g.setAttribute('ao',new T.BufferAttribute(A,1));g.setIndex(new T.BufferAttribute(t,1));return g}
 const boule=(r,a=32,b=24)=>new T.SphereGeometry(r,a,b);
 function seg(p,a,b,r,m,t){const A=V(...a),B=V(...b),d=B.clone().sub(A),g=new T.CapsuleGeometry(r,d.length(),6,14);
   const me=add(p,g,m,A.clone().add(B).multiplyScalar(.5).toArray(),{t});me.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return me}
@@ -64,7 +81,7 @@ const faisceaux=[-7,-4.4,4.4,7].map((x,i)=>{const g=new T.ConeGeometry(1.1,16,20
 const cabine=new T.Group();cabine.position.set(0,-2.35,1.2);sc.add(cabine);
 add(cabine,new T.BoxGeometry(5.6,1.5,1),'#1d1a35',[0,-.45,0]);
 add(cabine,new T.PlaneGeometry(2.7,.54),new T.MeshBasicMaterial({map:toile(1024,204,(g,w,h)=>{g.fillStyle='#150F1A';g.fillRect(0,0,w,h);g.fillStyle='#ff6a3d';g.font='700 170px "Space Grotesk",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ROSSI*',w/2,h/2+10);g.fillStyle='#150F1A';for(let y=0;y<h;y+=7)g.fillRect(0,y,w,2)})}),[0,-.03,.53],{t:0});
-const platines=[-1.75,1.75].map(x=>{add(cabine,new T.CylinderGeometry(.62,.62,.12,36),'#2c2850',[x,.36,0]);return add(cabine,new T.CylinderGeometry(.5,.5,.06,36),new T.MeshToonMaterial({gradientMap:deg,map:toile(128,128,g=>{g.fillStyle='#0c0810';g.fillRect(0,0,128,128);g.fillStyle='#ff6a3d';g.beginPath();g.arc(64,64,22,0,7);g.fill();g.fillStyle='#F5F3F7';g.fillRect(62,4,5,34)})}),[x,.46,0],{t:0})});
+const platines=[-1.75,1.75].map(x=>{add(cabine,new T.CylinderGeometry(.62,.62,.12,36),'#2c2850',[x,.36,0]);return add(cabine,new T.CylinderGeometry(.5,.5,.06,36),STD({gradientMap:deg,map:toile(128,128,g=>{g.fillStyle='#0c0810';g.fillRect(0,0,128,128);g.fillStyle='#ff6a3d';g.beginPath();g.arc(64,64,22,0,7);g.fill();g.fillStyle='#F5F3F7';g.fillRect(62,4,5,34)})}),[x,.46,0],{t:0})});
 function foule(y,z,c,n,larg){const m=new T.Mesh(new T.PlaneGeometry(larg,3.4),new T.MeshBasicMaterial({transparent:true,map:toile(2048,400,(g,w,h)=>{g.fillStyle=g.strokeStyle=c;g.lineCap='round';
  for(let i=0;i<n;i++){const x=(i+.5+R(.25))*w/n,s=34+random()*10,y=h*.5+R(26);g.beginPath();g.arc(x,y,s*.72,0,7);g.fill();g.beginPath();g.ellipse(x,y+s*2.5,s*1.35,s*1.9,0,0,7);g.fill();
   if(random()<.62){const k=random()<.5?-1:1;g.lineWidth=s*.52;g.beginPath();g.moveTo(x+k*s,y+s*1.4);g.lineTo(x+k*s*1.5,y-s*.3);g.lineTo(x+k*s*(1+random()*.6),y-s*2.3);g.stroke();g.lineWidth=s*.24;for(const d of[-.34,0,.34]){g.beginPath();g.moveTo(x+k*s*1.3,y-s*2.3);g.lineTo(x+k*s*1.3+d*s,y-s*3);g.stroke()}}}
@@ -76,49 +93,50 @@ const M=new T.Group();sc.add(M);
 encre=true;
 const PEAU='#211f3d',POIL='#7a5f38',VESTE='#15151b',F1='#46424f',F2='#26242f';
 // fourrure : couronne de petits cônes le long d'un cercle
-function fourrure(p,n,rx,ry,L,pt){const g=new T.ConeGeometry(.115,1,6);g.translate(0,.5,0);const N2=n*2,a=new T.InstancedMesh(g,mat('#fff',{poil:1}),N2),c=new T.InstancedMesh(g,trait(.013,1),N2),o=new T.Object3D(),k=new T.Color();
- for(let i=0;i<N2;i++){const r=i%2,an=(i/N2+R(.004))*PI*2,d=V(cos(an),sin(an),0),q=pt(d,an);o.position.set(q[0]*(r?.955:1.02),q[1]*(r?.955:1.02),q[2]+(r?.07:-.05));
-  o.quaternion.setFromUnitVectors(V(0,1,0),V(d.x*rx+R(.22),d.y*ry+R(.22),(r?.95:.42)+R(.25)).normalize());const w=r?.8:1.1;o.scale.set(w,L*(r?.42+random()*.35:.75+random()*.5),w);o.updateMatrix();a.setMatrixAt(i,o.matrix);c.setMatrixAt(i,o.matrix);a.setColorAt(i,k.set([F1,F2,'#5a5364','#33303c'][floor(random()*4)]))}
- p.add(a,c)}
+const MECHE=new T.ConeGeometry(.026,1,4,3);MECHE.translate(0,.5,0);{const p=MECHE.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+p.getY(i)**2*.16)}
+const poils=(p,l,cols,ep=1,ombre=false)=>{const a=new T.InstancedMesh(MECHE,mat('#fff',{poil:1}),l.length),o=new T.Object3D(),k=new T.Color();l.forEach(([q,d,L],i)=>{o.position.set(...q);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.rotateY(random()*6.3);const w=ep*(.7+random()*.7);o.scale.set(w,L,w);o.updateMatrix();a.setMatrixAt(i,o.matrix);a.setColorAt(i,k.set(cols[floor(random()*cols.length)]).multiplyScalar(.75+random()*.5))});a.castShadow=ombre;a.receiveShadow=true;p.add(a);return a};
+function fourrure(p,n,rx,ry,L,pt,dens=20){const l=[];for(let i=0;i<n*dens;i++){const an=(i+random())/(n*dens)*PI*2,d=V(cos(an),sin(an),0),q=pt(d,an),t=random(),r=1.03-.12*t;l.push([[q[0]*r+R(.02),q[1]*r+R(.02),q[2]-.08+.2*t+R(.03)],V(d.x*rx+R(.3),d.y*ry+R(.3),.1+1.15*t+R(.25)),L*(.6+random()*.75)*(1-.25*t)])}return poils(p,l,[F1,F2,'#6b6377','#33303c','#1c1a24'],1.15)}
 // manteau effiloché qui flotte derrière
 const lambeaux=[];for(let i=0;i<11;i++){const k=i/10*2-1,g=new T.ConeGeometry(.34,2.6+random()*.9,5);g.translate(0,1.3,0);const o=new T.Group();o.position.set(k*1.35,-2.5,-.9);add(o,g,'#14141a',[0,0,0],{s:[1,1,.3]});o.userData={z:-k*1.25,k:random()*6};M.add(o);lambeaux.push(o)}
-add(M,boule(1),VESTE,[0,-2.45,-.15],{s:[1.95,.95,1.0]});
-for(const[y,k]of[[-2.05,.93],[-2.35,1],[-2.65,.97]])add(M,new T.TorusGeometry(1,.09,10,64),'#1d1d25',[0,y,-.15],{r:[PI/2,0,0],s:[1.9*k,.98*k,1.6],t:.01});
-seg(M,[0,-2,0],[0,-1.1,0],.46,PEAU);
+add(M,sculpte('buste'),mat(VESTE,{ao:1}));seg(M,[0,-2.1,0],[0,-1.42,-.2],.5,PEAU);
 {const c=new T.Group();c.position.set(0,-1.62,.1);c.rotation.x=-PI/2+.35;M.add(c);fourrure(c,30,1,1,.5,d=>[d.x*.92,d.y*.72,0])}
 const H=new T.Group();H.position.y=-1.05;M.add(H);const F=new T.Group();F.position.y=1.05;H.add(F);
-{ // visage : sphère sculptée, barbe courte en couleur de sommet
- const g=boule(1,96,72),p=g.attributes.position,col=[],a=new T.Color(PEAU),b=new T.Color('#121026'),c=new T.Color();
- for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const bas=S(-y,.05,.95);
-  x*=1-.13*bas;const men=Math.exp(-((x/.4)**2)-(((y+.86)/.25)**2))*(z>0?1:0);
-  z=z*(1-.04*bas)+men*.2;y*=1.2;p.setXYZ(i,x,y,z);
-  const bouche=Math.hypot(x/.36,(y+.56)/.2),jo=-.34-.5*(1-min(1,abs(x)/.72))*.35+(abs(x)>.7?.32*S(abs(x),.7,.95):0);
-  let k=S(jo-y,-.02,.06)*S(z,-.35,-.1)*S(bouche,.95,1.1);if(abs(x)<.4&&y>-.42&&y<-.3&&z>0)k=1;
-  c.copy(a).lerp(b,k);col.push(c.r,c.g,c.b)}
- g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
- add(F,g,mat('#fff',{vertexColors:true}))}
-const joues=[-1,1].map(s=>add(F,boule(.34),PEAU,[s*.5,-.36,.5],{t:0}));
-add(F,boule(.2),'#2b2950',[0,-.13,1.06],{s:[1.05,.95,.95]});add(F,boule(.13),PEAU,[0,.1,1.0],{s:[.7,1.5,.8],t:0});
-for(const s of[-1,1])add(F,boule(.1),'#2b2950',[s*.17,-.17,1.0],{t:.014});
-for(const s of[-1,1])add(F,new T.CapsuleGeometry(.055,.2,6,12),POIL,[s*.15,-.36,1.0],{r:[0,s*.25,s*1.25],t:.012});
+{ // visage sculpté, déformé par la carte graphique (mâchoire, lèvres, joues, sourcils)
+ const g=sculpte('tete'),p=g.attributes.position,col=new Float32Array(p.count*3),a=new T.Color(PEAU),b=new T.Color('#0e0c1c'),l=new T.Color('#4a2337'),n=new T.Color('#352747'),i0=new T.Color('#2a0713'),c=new T.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),X=abs(x),bo=Math.hypot(x/.4,(y+.585)/.17);c.copy(a);
+  const jo=-.36-.42*(1-min(1,X/.75))*.4+.34*S(X,.68,.95);c.lerp(b,.8*S(jo-y,-.04,.12)*S(z,-.4,0)*S(bo,.95,1.25));c.lerp(n,.7*Math.exp(-((x/.2)**2)-(((y+.14)/.17)**2))*S(z,.9,1.1));c.lerp(l,.85*S(1.02-Math.hypot(x/.37,(y+.58)/.112),0,.22)*S(z,.85,1));c.lerp(i0,S(.99-z-X*X*.9,.03,.12)*S(.12-abs(y+.585),0,.06)*S(.36-X,0,.05));c.toArray(col,i*3)}
+ g.setAttribute('color',new T.BufferAttribute(col,3));add(F,g,mat('#fff',{vertexColors:true,ao:1,rig:1,genre:'peau'}))}
+const joues=[];
+// dents, gencives, langue ; le bas suit la mâchoire
+const mach=new T.Group();mach.position.set(0,-.05,-.15);F.add(mach);{const D=STD({color:'#f3ead2',roughness:.22}),OR=STD({color:'#ffb52e',roughness:.2,metalness:1}),GE=STD({color:'#5a1428',roughness:.35}),arc=(a,rx,rz)=>[sin(a)*rx,cos(a)*rz];
+ for(const h of[1,-1]){const g=h>0?F:mach,oy=h>0?0:.05,oz=h>0?0:.15,n=h>0?10:10,rx=h>0?.285:.265,z0=h>0?.7:.69;for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.27,[x,z]=arc(a,rx,.275),ca=i===2||i===n-3,l=h>0?(ca?.15:.115):(ca?.12:.095),w=(abs(i-(n-1)/2)<1?.04:.034);
+   const q=add(g,new T.CapsuleGeometry(w,l,5,10),ca?OR:D,[x,(h>0?-.505-(ca?.022:0):-.655+(ca?.015:0))+oy,z0+z+oz],{r:[0,a,0],s:[1,1,.62]});if(ca)q.scale.x=.9}
+  const gu=add(g,new T.TorusGeometry(h>0?.27:.225,.05,10,30,PI*.95),GE,[0,(h>0?-.435:-.715)+oy,z0+oz],{r:[PI/2,0,PI*.025]});gu.scale.set(1.03,.96,1)}
+ const la=add(mach,boule(.2,24,18),STD({color:'#a8364f',roughness:.32}),[0,-.67+.05,.6+.15],{s:[.95,.3,1.2]});la.rotation.x=-.12}
+// moustache et barbe, poil par poil
+{const l=[],m=[];for(let i=0;i<520;i++){const s=i%2?1:-1,t=random(),x=.02+t*.33;l.push([[s*x,-.385-.05*t*t+R(.022),1.105-.42*x*x-.25*t*t*.2+R(.012)],V(s*(.5+.9*t),-.55-.1*t+R(.2),.35+R(.2)),.12+.07*random()])}poils(F,l,[POIL,'#a3814d','#5c4526','#c79b58'],.62,true);
+ const g=SCULPT.tete,q=lisB(g.p,Uint16Array),n=lisB(g.n,Int8Array),N=q.length/3;for(let k=0;k<9000&&m.length<1500;k++){const i=floor(random()*N),v=[0,1,2].map(a=>g.lo[a]+q[i*3+a]/65535*(g.hi[a]-g.lo[a])),[x,y,z]=v,X=abs(x);if(z<-.1||y>-.42+.3*S(X,.6,.95)-.0||Math.hypot(x/.42,(y+.585)/.19)<1.05||y>-.72&&X<.42||y<-1.16)continue;
+  m.push([[x,y+.05,z+.15],V(n[i*3]/127*.7+R(.25),n[i*3+1]/127*.6-.75,n[i*3+2]/127*.8+R(.25)),.07+.08*random()])}poils(mach,m,['#0d0b16','#1a1626','#2b2436','#3a2f33'],.55)}
 // yeux
 const blanc=[],pupilles=[],paupieres=[],regards=[];
 for(const s of[-1,1]){const o=new T.Group();o.visible=false;o.position.set(s*.38,.16,.74);F.add(o);
- blanc.push(add(o,boule(.27),new T.MeshToonMaterial({color:'#fff',gradientMap:deg}),[0,0,0],{t:.015}));
+ blanc.push(add(o,boule(.27),STD({color:'#fff',gradientMap:deg}),[0,0,0],{t:.015}));
  const re=new T.Group();o.add(re);regards.push(re);pupilles.push(add(re,boule(.12),new T.MeshBasicMaterial({color:'#2a1710'}),[0,0,.19],{t:0}));
  add(re,boule(.035,12,8),new T.MeshBasicMaterial({color:'#fff'}),[.04,.05,.262],{t:0});
  paupieres.push(add(o,new T.SphereGeometry(.318,28,14,0,PI*2,0,PI/2),mat('#dd9c7c',{side:T.DoubleSide}),[0,0,0],{t:0}))}
-const sourcils=[-1,1].map(s=>add(F,new T.CapsuleGeometry(.05,.3,6,12),POIL,[s*.4,.5,.98],{r:[0,0,PI/2],t:.012}));
+const sourcils=[-1,1].map(s=>{const g=new T.Group(),l=[];F.add(g);for(let i=0;i<150;i++){const t=random();l.push([[s*(.16+t*.42),-.03+.05*sin(t*2.6)+R(.028),.62-.3*t*t+R(.02)-.5],V(s*(.9+R(.3)),.35-.5*t+R(.2),.35),.09+.05*random()])}poils(g,l,[POIL,'#5c4526','#a3814d'],.6);g.position.z=.98;return g});
 // lunettes fines, verres allumés
-const verres=[];
+const verres=[],REGARD=new T.Vector2();
 {const rr=(q,w,h,r)=>{q.moveTo(-w+r,-h);q.lineTo(w-r,-h);q.quadraticCurveTo(w,-h,w,-h+r);q.lineTo(w,h-r);q.quadraticCurveTo(w,h,w-r,h);q.lineTo(-w+r,h);q.quadraticCurveTo(-w,h,-w,h-r);q.lineTo(-w,-h+r);q.quadraticCurveTo(-w,-h,-w+r,-h);return q};
  for(const s of[-1,1]){const f=rr(new T.Shape(),.37,.31,.13);f.holes.push(rr(new T.Path(),.335,.275,.115));
-  add(F,new T.ExtrudeGeometry(f,{depth:.05,bevelSize:.008,bevelThickness:.008,bevelSegments:2}),new T.MeshBasicMaterial({color:'#dfe6f5'}),[s*.42,.15,1.08],{t:.014});
+  add(F,new T.ExtrudeGeometry(f,{depth:.06,bevelSize:.018,bevelThickness:.02,bevelSegments:4}),STD({color:'#f4f1ea',roughness:.16}),[s*.42,.15,1.08],{t:.014});
   add(F,new T.ShapeGeometry(rr(new T.Shape(),.34,.28,.12)),new T.MeshBasicMaterial({color:'#0b0912'}),[s*.42,.15,1.095],{t:0});
-  {const v=add(F,new T.ShapeGeometry(rr(new T.Shape(),.31,.25,.1)),new T.ShaderMaterial({uniforms:{a:{value:0},o:{value:1},s:{value:s},c:{value:new T.Vector3(1,1,.9)},t:U.t},vertexShader:'varying vec2 u;void main(){u=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`varying vec2 u;uniform float a,o,s,t;uniform vec3 c;void main(){float x=u.x*s/.31,top=mix(-.25,.25,o)+a*(.2*x-.12),bot=-.25+a*.07*(1.-x*x)+(1.-o)*.05;
-    float m=smoothstep(0.,.018,top-u.y)*smoothstep(0.,.018,u.y-bot);if(m<.03)discard;float k=1.-smoothstep(.0,1.,length((u-vec2(-.05*s*a,(top+bot)*.5))/vec2(.3,.22)));
-    vec3 q=c*(.88+.12*step(.3,fract(u.y*30.+t*.6)));q=mix(q,vec3(1.,.98,.88),k*(.35+.45*a));gl_FragColor=vec4(q*m,1.);}`}),[s*.42,.15,1.115],{t:0});v.userData={s,l:lueur(F,'#ffdca0',1.1,[s*.42,.15,1.16])};verres.push(v)}
+  {const v=add(F,new T.ShapeGeometry(rr(new T.Shape(),.31,.25,.1)),new T.ShaderMaterial({uniforms:{a:{value:0},o:{value:1},s:{value:s},g:{value:REGARD},c:{value:new T.Vector3(1,1,.9)},t:U.t},vertexShader:'varying vec2 u;void main(){u=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`varying vec2 u;uniform float a,o,s,t;uniform vec2 g;uniform vec3 c;void main(){float x=u.x*s/.31,top=mix(-.25,.25,o)+a*(.2*x-.12),bot=-.25+a*.07*(1.-x*x)+(1.-o)*.05;
+    vec2 q0=(floor(u*62.)+.5)/62.,cell=fract(u*62.)-.5;float led=smoothstep(.5,.3,max(abs(cell.x),abs(cell.y)));
+    float m=smoothstep(0.,.02,top-q0.y)*smoothstep(0.,.02,q0.y-bot);vec2 p=q0-g*vec2(.13,.1);float r=length(p),ir=smoothstep(.155,.14,r)*(1.-smoothstep(.062,.05,r)),pu=smoothstep(.062,.05,r),re=smoothstep(.028,.018,length(p-vec2(-.045,.05)));
+    vec3 fond=c*(.34+.2*smoothstep(.34,.1,r)),iris=mix(c*1.15,vec3(1.,.98,.9),.35+.3*sin(atan(p.y,p.x)*14.)),q=mix(fond,iris*1.25,ir);q=mix(q,vec3(.02,.01,.03)+a*c*.9*smoothstep(.05,.0,r),pu);q=mix(q,vec3(1.),re);
+    gl_FragColor=vec4(q*m*mix(.42,1.,led),1.);}`}),[s*.42,.15,1.115],{t:0});v.userData={s,l:lueur(F,'#ffdca0',1.1,[s*.42,.15,1.16])};verres.push(v);const gl=add(F,new T.ShapeGeometry(rr(new T.Shape(),.335,.275,.12)),new T.MeshPhysicalMaterial({color:'#000',roughness:.04,transparent:true,opacity:.07,envMapIntensity:4,clearcoat:1,depthWrite:false}),[s*.42,.15,1.15]);gl.renderOrder=3;gl.castShadow=false}
   seg(F,[s*.8,.24,1.08],[s*1.02,.16,.1],.03,'#aab2c6',.01)}
  seg(F,[-.09,.24,1.13],[.09,.24,1.13],.026,'#dfe6f5',.01)}
 // bouche : anneau, fond, dents, langue ; la forme change avec l'échelle
@@ -128,11 +146,11 @@ add(bouche,new T.CircleGeometry(1.0,40),plat('#1a0f1f'),[0,0,-.012],{t:0,s:[1.2,
 const dents=add(bouche,part(.5,PI-.5),plat('#fff'),[0,0,.004],{t:0}),langue=add(bouche,part(PI+.55,2*PI-.55),plat('#ff6f8f'),[0,0,.004],{t:0});
 const crocs=[-1,1].map(s=>{const q=new T.Shape();q.moveTo(-.15,.0);q.lineTo(.15,.0);q.lineTo(0,-.52);return add(bouche,new T.ShapeGeometry(q),plat('#ffc53a'),[s*.5,.66,.008],{t:0})});
 // casquette plate
-const GRIS='#24232d',cq=new T.Group();cq.position.set(0,.52,-.03);F.add(cq);
+const cq=new T.Group();cq.position.set(0,.52,-.03);F.add(cq);
 add(cq,new T.SphereGeometry(1.09,48,20,0,PI*2,0,PI/2),mat(GRIS,{side:T.DoubleSide}),[0,0,0],{s:[1,.92,1.04]});
 add(cq,new T.CylinderGeometry(1.095,1.095,.14,48,1,true),'#25232e',[0,.04,0],{s:[1,1,1.04],t:.018});
 {const v=new T.Shape();v.moveTo(-1.08,0);v.bezierCurveTo(-1.2,1.0,-.75,1.42,0,1.45);v.bezierCurveTo(.75,1.42,1.2,1.0,1.08,0);v.quadraticCurveTo(0,.85,-1.08,0);
- const g=new T.ExtrudeGeometry(v,{depth:.05,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:24});g.rotateX(PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-.1*p.getX(i)**2);g.computeVertexNormals();
+ const g=new T.ExtrudeGeometry(v,{depth:.05,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:70});g.rotateX(PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)-.1*p.getX(i)**2);g.computeVertexNormals();
  encre=false;add(cq,g,'#17161f',[0,.06,.42],{r:[-.1,0,0]});encre=true}
 add(cq,boule(.08),'#23212c',[0,1.01,0]);
 add(cq,new T.SphereGeometry(1.1,24,16,PI/2-.42,.84,.72,.62),new T.MeshBasicMaterial({transparent:true,map:toile(256,200,(g,w,h)=>{g.font='700 190px "Space Grotesk",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=18;g.strokeStyle='#1a0f1f';g.strokeText('R*',w/2,h/2+10);g.fillStyle='#fffbe6';g.fillText('R*',w/2,h/2+10)})}),[0,0,0],{s:[1,.92,1.04],t:0});
@@ -144,15 +162,12 @@ add(cq,new T.SphereGeometry(1.1,24,16,PI/2-.42,.84,.72,.62),new T.MeshBasicMater
  const b=new T.Group();b.position.z=q*cos(o);cap.add(b);fourrure(b,64,1,1,.4,d=>[d.x*q*sin(o),d.y*q*sin(o),0])}
 
 /* ---------- Mains et accessoires. Origine = bout en bouche, +Y = vers l'autre bout ---------- */
+const GEO={poing1:sculpte('poing'),'poing-1':sculpte('poing',1),ouverte1:sculpte('ouverte'),'ouverte-1':sculpte('ouverte',1)};
 function main(p,cote,court){const g=new T.Group();p.add(g);const k=cote;
- add(g,boule(.27),PEAU,[k*.3,-.3,-.12],{s:[1.05,1.1,.75]});
- seg(g,[k*.18,-.12,.02],[-k*.02,.0,.15],.085,PEAU,.018);seg(g,[k*.42,-.12,-.02],[k*.06,-.04,-.15],.09,PEAU,.018);
- for(let i=0;i<3;i++)seg(g,[k*.36,-.2-i*.13,.08],[k*(.08+i*.03),-.17-i*.13,.15],.078,PEAU,.018);
+ add(g,GEO['poing'+k],mat(PEAU,{ao:1}));
  if(court)return g;seg(g,[k*.4,-.55,-.2],[k*.8,-1.6,-.5],.17,PEAU);seg(g,[k*.62,-1.15,-.36],[k*1.4,-3.4,-.9],.3,VESTE);return g}
-function mainOuverte(p,k){const g=new T.Group();p.add(g);add(g,boule(.3),PEAU,[k*.28,-.28,-.08],{s:[1.1,1.15,.62]});
- [[-.02,.0,-.32,.42],[.17,.08,-.1,.6],[.37,.08,.12,.58],[.55,-.02,.34,.44]].forEach(([x,y,a,l])=>{const A=[k*x,y-.08,.0],B=[k*(x+a*.42),y+l*.5,.13],C=[k*(x+a*.75),y+l*.92,.3];seg(g,A,B,.088,PEAU,.018);seg(g,B,C,.078,PEAU,.018);
-  const q=add(g,new T.ConeGeometry(.062,.2,8),'#fffbe6',C,{t:.012});q.quaternion.setFromUnitVectors(V(0,1,0),V(C[0]-B[0],C[1]-B[1],C[2]-B[2]+.12).normalize());q.translateY(.09)});
- seg(g,[k*.05,-.34,.08],[-k*.24,-.16,.24],.09,PEAU,.018);return g}
+function mainOuverte(p,k){const g=new T.Group();p.add(g);add(g,GEO['ouverte'+k],mat(PEAU,{ao:1}));
+ [[-.0,.0,-.3,.44],[.18,.07,-.1,.6],[.37,.07,.12,.57],[.53,-.03,.34,.43]].forEach(([x,y,a,l])=>{const q=add(g,new T.ConeGeometry(.045,.17,10),STD({color:'#e9dfc8',roughness:.25}),[k*(x+a*.735),y+l*.95+.02,.37]);q.quaternion.setFromUnitVectors(V(0,1,0),V(k*a*.2,.75,.65).normalize());q.translateY(.03)});return g}
 const oriente=(o,d)=>{const y=d.clone().normalize(),z=V(0,0,1);z.addScaledVector(y,-z.dot(y)).normalize();o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(y.clone().cross(z),y,z))};
 const cyl=(a,b,h)=>{const g=new T.CylinderGeometry(b,a,h,24);g.translate(0,h/2,0);return g};
 encre=false;
@@ -188,7 +203,7 @@ encre=true;const mainP=main(sc,1),mainJ=main(sc,1),mainV=main(sc,1);encre=false;
 const vodka=new T.Group();sc.add(vodka);
 const profil=k=>new T.LatheGeometry([[.001,0],[.1,0],[.1,.42],[.16,.56],[.31,.74],[.33,.86],[.33,1.95],[.29,2.02],[.001,2.02]].map(([x,y])=>new T.Vector2(x*k,y*(.98+.02*k))),32);
 const liquide=new T.Mesh(profil(.88),new T.MeshBasicMaterial({color:'#cfeaff',transparent:true,opacity:.45,depthWrite:false}));vodka.add(liquide);
-add(vodka,profil(1),new T.MeshToonMaterial({color:'#dff3ff',gradientMap:deg,transparent:true,opacity:.38,depthWrite:false}));
+add(vodka,profil(1),STD({color:'#dff3ff',gradientMap:deg,transparent:true,opacity:.38,depthWrite:false}));
 add(vodka,new T.CylinderGeometry(.115,.115,.07,24),'#e02a3c',[0,.06,0],{t:.012});
 {const g=new T.CylinderGeometry(.34,.34,.86,32,1,true,-1.35,2.7);add(vodka,g,new T.MeshBasicMaterial({map:toile(560,360,(g,w,h)=>{g.translate(w,h);g.rotate(PI);g.fillStyle='#fdfbff';g.fillRect(0,0,w,h);g.fillStyle='#e02a3c';g.fillRect(0,0,w,64);g.fillRect(0,h-50,w,50);g.fillStyle='#16306e';g.font='700 128px "Space Grotesk",Arial,sans-serif';g.textAlign='center';g.fillText('VODKA',w/2,212);g.font='700 52px "Space Grotesk",Arial,sans-serif';g.fillText('40 % vol',w/2,284)})}),[0,1.38,0],{t:0})}
 

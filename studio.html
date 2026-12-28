@@ -2,68 +2,46 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Studio du boss</title>
-<meta name="description" content="Anime le squelette du boss de fin directement dans la page : attrape ses articulations, pose des clés dans le temps, enregistre tes gestes et joue la scène en direct.">
+<title>Le boss te copie</title>
+<meta name="description" content="Bouge devant ta caméra : le boss copie ton visage, ta tête et tes mains, chaque geste lance un son, et il rejoue ta performance.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#0d0b1c;--fond:#14112a;--haut:#211d40;--trait:#39335f;--paper:#fffbe6;--gris:#aaa3cf;--pink:#ff6a3d;--bleu:#7d9dff}
+:root{color-scheme:dark;--ink:#0d0b1c;--paper:#fffbe6;--pink:#ff6a3d}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--fond);color:var(--paper);font:500 16px/1.35 'Space Grotesk',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
- display:grid;grid-template:auto minmax(0,1fr) auto auto minmax(0,auto)/minmax(0,1fr);grid-template-areas:'tete' 'vue' 'jouer' 'temps' 'reglages';height:100dvh}
-button{font:inherit;font-weight:700;color:var(--paper);background:var(--haut);border:2px solid transparent;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
-button:hover{border-color:var(--trait)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
-.fort{background:var(--pink);color:var(--ink)}:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
-#tete{grid-area:tete;display:flex;gap:8px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 10px 8px}
-#tete a{color:var(--paper);font-weight:700;text-decoration:none;min-height:44px;display:grid;place-items:center;padding:0 8px;border-radius:12px}
-#nom{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
-#vue{grid-area:vue;position:relative;overflow:hidden;background:var(--ink);touch-action:none}
-#vue canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#os{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#os line{stroke:var(--paper);stroke-width:2.5;stroke-linecap:round;opacity:.75;pointer-events:none}
-#os g{cursor:grab;outline:none}#os g:focus-visible .pt{stroke:var(--pink)}#os .zone{fill:transparent}#os .pt{fill:var(--ink);stroke:var(--paper);stroke-width:3}#os g.choisi .pt{fill:var(--pink);r:11px}
-#voile,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}#voile{background:radial-gradient(circle at 50% 45%,#0000 38%,#ff260055 78%,#c40000b0)}#flash{background:#fff3dc}
-#vues{position:absolute;top:8px;right:8px;display:grid;gap:6px;justify-items:end}#vues button{background:#0d0b1cd9;min-height:40px;font-size:14px;padding:0 12px}#vues button[aria-pressed=true]{background:var(--paper)}
-#aide{position:absolute;left:8px;right:8px;bottom:8px;margin:0 auto;max-width:520px;padding:12px 14px;border-radius:14px;background:#0d0b1cf2;font-size:15px}#aide ol{margin:0 0 10px;padding-left:20px}#aide button{min-height:40px}
-#dit{position:absolute;left:50%;bottom:12px;translate:-50% 0;padding:8px 14px;border-radius:12px;background:#0d0b1cf2;width:max-content;max-width:calc(100% - 24px);text-align:center}#dit:empty{display:none}
-#jouer{grid-area:jouer;display:flex;gap:8px;align-items:center;padding:8px 10px}
-#lecture{min-width:96px}#annule{display:grid;place-items:center;padding:0 11px}#rec{color:#ff8f78}#rec[aria-pressed=true]{background:#e5261a;color:#fff}
-#heure{flex:1;text-align:center;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
-#temps{grid-area:temps;position:relative;height:clamp(132px,24dvh,300px);overflow:hidden auto;border-block:2px solid var(--trait);touch-action:pan-y;scrollbar-width:none}#temps::-webkit-scrollbar{display:none}#temps canvas{display:block;width:100%;position:sticky;top:0}#hauteur{width:1px}
-#reglages{grid-area:reglages;padding-bottom:max(8px,env(safe-area-inset-bottom));height:clamp(168px,28dvh,340px);display:grid;grid-template-rows:auto minmax(0,1fr)}
-#parties{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}#parties::-webkit-scrollbar{display:none}#parties button{flex:none;min-height:40px;font-size:15px;padding:0 12px}
-#detail{overflow-y:auto;padding:0 12px 6px;touch-action:pan-y}
-.regl{display:grid;grid-template-columns:minmax(96px,34%) 1fr 48px;gap:10px;align-items:center;min-height:42px;font-size:15px}.regl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--gris)}.regl.cle label{color:var(--pink)}
-input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--pink);touch-action:pan-y}
-.puces{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px;align-items:center}.puces button{min-height:40px;font-size:15px;padding:0 12px}.puces span{color:var(--gris);font-size:15px;margin-right:4px}
-dialog{width:min(560px,calc(100% - 24px));max-height:min(84dvh,720px);padding:0 16px 16px;border:2px solid var(--trait);border-radius:20px;background:var(--fond);color:var(--paper);overflow:auto}dialog::backdrop{background:#0d0b1cc0}
-.titre{position:sticky;top:0;background:var(--fond);display:flex;justify-content:space-between;align-items:center;padding:12px 0;z-index:1}h2{margin:0;font-size:20px}h3{margin:16px 0 8px;font-size:16px}
-dialog p{margin:8px 0;color:var(--gris)}input[type=text],input[type=number]{font:inherit;color:var(--paper);background:var(--ink);border:2px solid var(--trait);border-radius:12px;min-height:44px;padding:0 12px;width:100%;-webkit-user-select:text;user-select:text}
-.champ{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:end}.champ label{display:grid;gap:4px;font-size:15px}
-.liste{display:grid;gap:8px}.liste>div{display:flex;flex-wrap:wrap;gap:8px}.liste>div>:first-child{flex-basis:160px!important}.liste>div>:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
-body.grand{grid-template:minmax(0,1fr)/minmax(0,1fr);grid-template-areas:'vue'}body.grand>:not(#vue):not(dialog),body.grand #os,body.grand #vues button:not(#grand),body.grand #aide{display:none!important}body.cache #os{display:none}
-@media(min-width:860px){body{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) 380px;grid-template-areas:'tete tete' 'vue reglages' 'jouer jouer' 'temps temps'}#reglages{height:auto;border-left:2px solid var(--trait)}#parties{flex-wrap:wrap}#temps{height:clamp(150px,34dvh,330px)}#lecture{min-width:130px}}
-@media(max-height:560px) and (max-width:859px){#temps{height:96px}#reglages{height:130px}}
+html,body{height:100%}body{margin:0;background:var(--ink);color:var(--paper);font:500 17px/1.4 'Space Grotesk',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#vue{position:fixed;inset:0}#vue canvas{width:100%;height:100%;display:block}
+#voile,#flash{position:fixed;inset:0;pointer-events:none;opacity:0}#voile{background:radial-gradient(circle at 50% 45%,#0000 38%,#ff260055 78%,#c40000b0)}#flash{background:#fff3dc}
+button{font:inherit;font-weight:700;color:var(--paper);background:#0d0b1ce0;border:2px solid #ffffff38;border-radius:99px;min-height:48px;padding:0 20px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:hover{border-color:var(--paper)}:focus-visible{outline:3px solid var(--paper);outline-offset:3px}.fort{background:var(--pink);border-color:var(--pink);color:var(--ink)}
+#haut{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:max(12px,env(safe-area-inset-top)) 12px 0;pointer-events:none}#haut>*{pointer-events:auto}#haut a{color:var(--paper);font-weight:700;text-decoration:none;background:#0d0b1ce0;border:2px solid #ffffff38;border-radius:99px;min-height:48px;display:grid;place-items:center;padding:0 18px}
+#retour{position:relative;width:78px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid #ffffff60;background:#0d0b1c}#retour video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}#retour.perdu{border-color:#ff4030}
+#bas{position:fixed;z-index:3;inset:auto 0 0;padding:0 0 max(16px,env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;background:linear-gradient(#0d0b1c00,#0d0b1ccc 60%)}
+#sonsG{display:flex;gap:8px;overflow-x:auto;width:100%;padding:24px 14px 2px;scrollbar-width:none}#sonsG::-webkit-scrollbar{display:none}#sonsG button{flex:none;min-height:44px;padding:0 15px;font-size:15px}#sonsG button.joue{background:var(--paper);color:var(--ink);border-color:var(--paper);transform:scale(1.08)}
+#cmd{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0 12px}
+#film{width:84px;height:84px;padding:0;border-radius:50%;border:5px solid var(--paper);background:#0000;display:grid;place-items:center}#film i{width:60px;height:60px;border-radius:50%;background:#ff3426;transition:all .18s}#film.on i{width:32px;height:32px;border-radius:8px}
+#dit{margin:0;text-align:center;font-weight:700;text-shadow:0 0 10px #0d0b1c,0 0 3px #0d0b1c;padding:0 16px;min-height:1.4em;font-variant-numeric:tabular-nums}
+#compte{position:fixed;inset:0;z-index:4;display:grid;place-items:center;font-weight:700;font-size:min(46vw,300px);text-shadow:0 0 60px #0d0b1c;pointer-events:none}
+#debut{position:fixed;z-index:5;inset:auto 14px max(18px,env(safe-area-inset-bottom));margin:0 auto;max-width:460px;padding:22px;border-radius:24px;background:#14112af5;border:2px solid var(--pink);display:grid;gap:12px}h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}#debut p{margin:0;color:#c9c3e6}#debut button{min-height:56px;font-size:18px}
+@media(min-width:760px){#sonsG{justify-content:safe center}#retour{width:150px}}
+@media(max-height:560px){#retour{width:72px}#film{width:64px;height:64px}#film i{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header id="tete"><a href="./" aria-label="Retour au site">Retour</a><button id="nom" aria-haspopup="dialog">Scène</button><button id="annule" disabled aria-label="Annuler" title="Annuler"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button><button id="partage" class="fort" aria-haspopup="dialog">Partager</button></header>
-<main id="vue"><svg id="os" role="group" aria-label="Articulations du boss"></svg><div id="voile" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
-<div id="vues"><button id="grand" aria-pressed="false">Voir en grand</button><button id="face" hidden>Revenir de face</button></div>
-<div id="aide" hidden><ol><li>Place le trait orange dans le temps.</li><li>Tire un point du squelette.</li><li>Appuie sur Lecture : il joue ta scène.</li></ol><button id="compris" class="fort">J’ai compris</button></div><p id="dit" role="status"></p></main>
-<div id="jouer"><button id="lecture" class="fort">Lecture</button><button id="rec" aria-pressed="false">Filmer</button><span id="heure"></span><button id="sonB" aria-pressed="false">Son</button></div>
-<div id="temps"><canvas id="ligne" aria-label="Ligne de temps"></canvas><div id="hauteur"></div></div>
-<section id="reglages" aria-label="Réglages"><nav id="parties" aria-label="Parties du corps"></nav><div id="detail"></div></section>
-<dialog id="scenes" aria-labelledby="ts"><div class="titre"><h2 id="ts">Mes scènes</h2><button data-ferme>Fermer</button></div><div class="champ"><label>Nom<input type="text" id="cnom" maxlength="40"></label><label>Durée (s)<input type="number" id="cduree" min="1" max="30" step="0.5" inputmode="decimal"></label></div><h3>Mes scènes enregistrées</h3><div class="liste" id="mes"></div><h3>Nouvelle scène</h3><div class="puces"><button id="vide">Page blanche</button><button id="exemple">Exemple simple</button></div><h3>Partir d’une emote</h3><p>Elle devient une scène que tu peux modifier point par point.</p><div class="puces" id="modeles"></div></dialog>
-<dialog id="envoi" aria-labelledby="te"><div class="titre"><h2 id="te">Partager la scène</h2><button data-ferme>Fermer</button></div><p>Le lien ouvre le site et le boss joue ta scène en direct, dans le navigateur de la personne.</p><div class="puces"><button id="copie" class="fort">Copier le lien</button><button id="ouvre">Ouvrir le site avec</button></div><h3>Quand la barre arrive à 100</h3><p>Sur cet appareil, ta scène peut remplacer celle où il casse l’écran.</p><div class="puces"><button id="aumax" aria-pressed="false">Jouer ma scène à 100</button></div></dialog>
+<main id="vue"></main><div id="voile" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
+<div id="haut"><a href="./">Retour</a><button id="cam2" hidden>Caméra</button><div id="retour" hidden><video id="cam" playsinline muted autoplay aria-label="Ta caméra"></video></div></div>
+<div id="compte" aria-hidden="true"></div>
+<div id="bas" hidden><div id="sonsG" role="group" aria-label="Sons et gestes"></div><p id="dit" role="status"></p><div id="cmd"><button id="refaire" hidden>Refaire</button><button id="film" aria-label="Filmer"><i></i></button><button id="revoir" class="fort" hidden>Revoir</button><button id="envoie" hidden>Partager</button></div></div>
+<section id="debut"><h1>Le boss copie tes mouvements</h1><p>Parle, grimace, hoche la tête, ferme le poing : il fait pareil, et chaque geste lance un son.</p><button id="go" class="fort">Allumer ma caméra</button><button id="sansCam">Juste jouer les sons</button><p id="note">Ton image reste sur ton téléphone, ton visage n’est jamais envoyé.</p></section>
 <div hidden><header><button id="son"></button><button id="plein"></button></header><p id="etat"></p><button id="techno"></button><button id="morceau"></button><button id="micro"></button><input type="file" id="fichier"><nav id="jeu"></nav><dialog id="menu"><button id="ferme"></button><div id="liste"></div></dialog></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="modele.js"></script>
 <script src="boss.js"></script>
-<script>P.studio=1;P.zone=()=>{const v=document.getElementById('vue');return[Math.max(2,v.clientWidth),Math.max(2,v.clientHeight)]};document.getElementById('vue').prepend(ren.domElement)</script>
+<script>P.studio=1;document.getElementById('vue').prepend(ren.domElement)</script>
 <script src="sortie.js"></script>
 <script src="scene.js"></script>
 <script src="emotes.js"></script>
-<script src="studio.js"></script>
+<script src="copie.js"></script>
 </body>
 </html>

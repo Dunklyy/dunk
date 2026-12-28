@@ -8,7 +8,7 @@ const ART={
  coudeG:['Coude gauche',{cgx:['Gauche / droite',-3,3,0],cgy:['Bas / haut',-3,3,0],cgz:['Vers toi',-3,3,0]}],
  coudeD:['Coude droit',{cdx:['Gauche / droite',-3,3,0],cdy:['Bas / haut',-3,3,0],cdz:['Vers toi',-3,3,0]}],
  bouche:['Bouche',{mh:['Ouverture',.03,.42,.05],mw:['Largeur',.06,.45,.22],croc:['Serre les dents',0,1,0],gonfleJ:['Joues gonflées',0,1,0]}],
- yeux:['Yeux',{lid:['Paupières',0,1,.25],br:['Fâché / surpris',-.3,.25,0],sym:['Dans les verres',null,null,null]}],
+ yeux:['Yeux',{gazx:['Regard',-1,1,0],gazy:['Regard',-1,1,0],lidG:['Œil gauche',0,1,.1],lidD:['Œil droit',0,1,.1],lid:['Paupières',0,1,.25],br:['Fâché / surpris',-.3,.25,0],sym:['Dans les verres',null,null,null]}],
  rage:['Rage',{lave:['Peau en lave',0,1,0],corne:['Cornes',0,1.2,0],poil:['Poils hérissés',0,1.2,0],fou:['Lasers',0,1,0],charge:['Yeux qui chargent',0,1,0]}],
  camera:['Caméra',{recul:['Recule et montre l’écran',0,1,0],zoom:['Zoom',-.6,.45,0],camx:['Gauche / droite',-6,6,0],camy:['Bas / haut',-2,5,0]}],
  decor:['Décor et objets',{jauge:['Barre de puissance',0,100,50],nuit:['Noir',0,1,0],pouvoir:['Énergie du fond',0,1,0],danse:['Bouge en rythme',0,1,0],roi:['Couronne',0,1,0],neon:['Bâtons néon',0,1,0],brulant:['Lumière chaude',0,1,0],froid:['Lumière froide',0,1,0],tient:['Dans la main droite',null,null,null]}]};
@@ -28,7 +28,22 @@ const EFFETS={
  braises:['Braises',()=>{},2,()=>{if(random()<26*DT)jette('braise',M.position.x+R(2.4),-1.4+R(.6),M.position.z+R(1),R(.8),1.8+random()*1.6,R(.5),{t:.16,g:-.5,vie:1.8,n:1.2})}],
  eclair:['Éclair',()=>{sfx.tonnerre();secoue=.35;P.fl=.7}],etoiles:['Étoiles',()=>{sfx.caisse();for(let i=0;i<16;i++)jette('etoile',M.position.x+R(1.5),.8,1.4+M.position.z,R(3.4),1+random()*2,R(1),{t:.4,g:3,vie:1.6})}],
  confettis:['Confettis',()=>{sfx.petard();conf(30,0,.8,3)}],coeurs:['Cœurs',()=>{sfx.bisou();coeurs()}],billets:['Billets',()=>sfx.caisse(),1.6,()=>{if(random()<22*DT)jette('billet',R(3.4),3,1.2+R(.9),R(.3),-1.1,0,{t:.55,n:1.3,vie:3.6,w:R(3)})}],
- notes:['Notes de musique',()=>{},1.4,()=>{if(random()<9*DT)jette('note',R(2),.5,1.6,R(.5),.9,0,{t:.4,n:.6,vie:2})}],rire:['Rire',()=>{sfx.ha();for(let i=0;i<4;i++)jette('ha',R(1)+(i%2?1.8:-1.8),.7,1.6,i%2?.5:-.5,.8,0,{t:.55,w:0,vie:1.2})}],grogne:['Grogne',()=>sfx.grogne()]};
+ notes:['Notes de musique',()=>{},1.4,()=>{if(random()<9*DT)jette('note',R(2),.5,1.6,R(.5),.9,0,{t:.4,n:.6,vie:2})}],rire:['Rire',()=>{sfx.ha();for(let i=0;i<4;i++)jette('ha',R(1)+(i%2?1.8:-1.8),.7,1.6,i%2?.5:-.5,.8,0,{t:.55,w:0,vie:1.2})}],grogne:['Grogne',()=>sfx.grogne()],
+ // la batterie du boss : chaque geste a son bruit et sa petite réaction
+ kick:['Kick',()=>{sfx.kick();ressorts.sq.v-=2.6;secoue=max(secoue,.3);boumOnde(M.position.x,-.3,M.position.z-.6,5)}],charley:['Charley',()=>sfx.charley()],clap:['Clap',()=>{sfx.clap();flash(.12);jette('etoile',M.position.x+R(1.6),.9,1.4+M.position.z,R(1),1.4,.4,{t:.5,vie:.9})}],
+ scratch:['Scratch',()=>sfx.scratch()],oh:['Oh',()=>{sfx.oh();sfx.riser();jette('bang',M.position.x+1.7,1,1.4+M.position.z,.3,.6,0,{t:.7,vie:.9,w:0})}],basse:['Basse',()=>{sfx.wub();for(const s of[-1,1])bouffe(5,V(s*.12,-.25,1.15).applyMatrix4(F.matrixWorld),V(s*.7,-.6,.7),{vit:2.6,e:.25,t:.1,g:.8,vie:.9,a:.32})}],
+ cloches:['Cloches',()=>{sfx.cloches();for(let i=0;i<5;i++)jette('etoile',M.position.x+R(1.8),.4+R(.6),1.4+M.position.z,R(1.2),1+random(),R(.4),{t:.36,g:1.4,vie:1.2})}],boom:['Boum',()=>{sfx.boum();secoue=.8;P.fl=.7;flash(.15);boumOnde(M.position.x,0,M.position.z+1.4,6)}],
+ zap:['Zap',()=>{sfx.zap();sfx.zap2();P.fl=.4;jette('bang',M.position.x+R(2),1,1.4+M.position.z,R(1),.8,0,{t:.5,vie:.6,w:0})}],sirene:['Sirène',()=>sfx.sirene()],bulle:['Bulle',()=>sfx.glou()]};
+
+Object.assign(sfx,{kick(){osc('sine',190,38,.34,1.3);osc('triangle',320,60,.07,.5);souffle('lowpass',2500,200,.05,.5)},charley(){souffle('highpass',9000,7500,.07,.55)},clap(){for(const d of[0,.012,.026])souffle('bandpass',1700,1200,.16,.6,{q:1.4,t:sonOn?ac.currentTime+d:0})},
+ riser(){osc('sawtooth',220,1400,.4,.13,{a:.2})},wub(){if(!sonOn)return;for(let i=0;i<4;i++)osc('sawtooth',i%2?82:55,i%2?55:41,.16,.5,{t:ac.currentTime+i*.11})},cloches(){if(sonOn)[784,988,1175,1568].forEach((f,i)=>{osc('sine',f,f,.5,.16,{t:ac.currentTime+i*.06});osc('sine',f*2.76,f*2.76,.22,.05,{t:ac.currentTime+i*.06})})},
+ zap2(){osc('square',1800,90,.22,.16)},sirene(){if(sonOn)for(let i=0;i<3;i++){osc('sawtooth',480,980,.24,.15,{t:ac.currentTime+i*.48,a:.02});osc('sawtooth',980,480,.24,.15,{t:ac.currentTime+i*.48+.24,a:.02})}}});
+// sa voix : la bouche est l'instrument (ouverture = volume et voyelle, tête = hauteur)
+let vx=null;function voix(p){if(!p||!sonOn){if(vx)vx.g.gain.setTargetAtTime(0,ac.currentTime,.04);return}
+ if(!vx){const g=ac.createGain(),d=ac.createWaveShaper(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),m=ac.createGain(),a=ac.createOscillator(),b=ac.createOscillator(),c=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain();const k=new Float32Array(257);for(let i=0;i<257;i++)k[i]=Math.tanh((i/128-1)*2.6);d.curve=k;g.gain.value=0;
+  a.type='sawtooth';b.type='sawtooth';c.type='square';f1.type=f2.type='bandpass';f1.Q.value=4;f2.Q.value=6;m.gain.value=.5;for(const o of[a,b,c])o.connect(m);m.connect(d);d.connect(f1);d.connect(f2);f1.connect(g);f2.connect(g);g.connect(bruits);l.frequency.value=23;lg.gain.value=7;l.connect(lg);lg.connect(a.frequency);for(const o of[a,b,c,l])o.start();vx={g,f1,f2,a,b,c}}
+ const t=ac.currentTime,j=S(p.mh,.09,.36),h=92*2**(-(p.rx||0)*1.5+(p.rz||0)*.4)*(1+.25*p.lave);vx.a.frequency.setTargetAtTime(h,t,.03);vx.b.frequency.setTargetAtTime(h*1.012,t,.03);vx.c.frequency.setTargetAtTime(h/2,t,.03);
+ vx.f1.frequency.setTargetAtTime(280+j*620,t,.02);vx.f2.frequency.setTargetAtTime(800+max(-.4,(p.mw-.22)*6)*1100+j*350,t,.02);vx.g.gain.setTargetAtTime(j*1.15,t,.025)}
 
 /* Lecture des clés. Une clé = [temps, valeur, arrivée] ; arrivée : 0 régulière, 1 douce, 2 élastique, 3 sèche */
 const ARR=[k=>k,k=>k*k*(3-2*k),k=>1-Math.exp(-6*k)*cos(k*11)*(1-k),k=>k<1?0:1];
@@ -40,7 +55,7 @@ function fixe(c,t,def){if(!c||!c.length)return def;let v=c[0][0]<=t+.001?c[0][1]
 const ST={s:null,t:0,av:0,joue:false,vif:null};
 const depuis=(s,type,t)=>{let q=-1;for(const e of s.e)if(e[1]===type&&e[0]<=t&&e[0]>q)q=e[0];return q};
 function poseScene(p,s,t){for(const n in PISTE){let v=ST.vif&&n in ST.vif?ST.vif[n]:valeur(s,n,t);
-  if(n==='jauge')pw=v;else if(n==='danse')p.calme=1-v;else p[n]=v}
+  if((n==='lidG'||n==='lidD')&&!s.v)continue;if(n==='jauge')pw=v;else if(n==='danse')p.calme=1-v;else p[n]=v}
  p.abs=p.direct=1;p.hg=[p.gx,p.gy,p.gz,p.gr];p.hd=[p.dx,p.dy,p.dz,p.dr];p.cape=max(p.pouvoir,p.lave);p.red=p.lave;p.out=S(p.glisse,1.6,3.6);
  // la vitre et la barre se déduisent du temps : on peut donc avancer et reculer librement
  const rc=depuis(s,'recolle',t),actif=q=>q>=0&&!(rc>q&&t>rc+1.8),rep=q=>rc>q?t-rc:-1,I=VU.I.value;
@@ -82,12 +97,12 @@ function cuit(m){const av=[tm,avant,DT,pw,ph,P.muet,P.repos,temps,ecoute],so=son
 const lisLS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},ecrisLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const valide=s=>{if(!s||typeof s!=='object'||typeof s.d!=='number'||!s.k||!Array.isArray(s.e))return null;const o={n:String(s.n||'Scène').slice(0,40),d:min(30,max(1,s.d)),k:{},e:[]};
  for(const n in PISTE)if(Array.isArray(s.k[n])){const c=CHOIX[n]?.map(x=>x[0]);o.k[n]=s.k[n].filter(x=>Array.isArray(x)&&isFinite(x[0])&&(c?c.includes(x[1]):typeof x[1]==='number'&&isFinite(x[1]))).map(x=>[+x[0],x[1],[0,1,2,3].includes(x[2])?x[2]:0]).sort((a,b)=>a[0]-b[0]).slice(0,900)}
- o.e=s.e.filter(x=>Array.isArray(x)&&isFinite(x[0])&&Object.hasOwn(EFFETS,x[1])).map(x=>[+x[0],x[1]]).slice(0,200);return o};
+ o.v=s.v?1:0;o.e=s.e.filter(x=>Array.isArray(x)&&isFinite(x[0])&&Object.hasOwn(EFFETS,x[1])).map(x=>[+x[0],x[1]]).slice(0,200);return o};
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},db64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const flot=async(u,F)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(F)).arrayBuffer());
 async function enLien(s){const u=new TextEncoder().encode(JSON.stringify(s));return window.CompressionStream?'z'+b64(await flot(u,new CompressionStream('deflate-raw'))):'j'+b64(u)}
 async function duLien(h){const m=/[#&]scene=([zj])([\w-]+)/.exec(h);if(!m||m[2].length>60000)return null;try{let u=db64(m[2]);if(m[1]==='z')u=await flot(u,new DecompressionStream('deflate-raw'));return valide(JSON.parse(new TextDecoder().decode(u)))}catch{return null}}
 let maScene=P.studio?null:valide(lisLS('boss-au-max',null));
 const aiguille=m=>m==='sort'&&maScene&&!P.studio?(ST.s=maScene,'scene'):m;
-function boutonsScene(){if(P.studio)return;if(maScene)$('sort').textContent='Ma scène';const b=bouton('Studio',()=>{location.href='studio.html'},$('jeu'),'studio');b.title='Anime le boss toi-même'}
+function boutonsScene(){if(P.studio)return;if(maScene)$('sort').textContent='Ma scène';const b=bouton('Il te copie',()=>{location.href='studio.html'},$('jeu'),'studio');b.title='Le boss copie tes mouvements avec la caméra'}
 async function demarreScene(){if(P.studio)return;const s=await duLien(location.hash);if(!s)return;ST.s=maScene=s;$('sort').textContent='Ma scène';arrete();lance('scene')}
