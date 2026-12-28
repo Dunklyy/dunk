@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Le boss de fin pète un câble</title>
-<meta name="description" content="Visuel de DJ set en 3D : une mascotte cartoon toute noire, à capuche de fourrure et lunettes allumées, géante derrière les platines, qui devient folle avec des lasers dans les yeux. Il a cinquante emotes rangées dans un menu (danse, karaoké, salto, rire, rage, pizza, foudre, lasers...) et une barre de puissance de 0 à 100 au-dessus de la tête, qui monte avec le son : techno intégrée, morceau choisi ou micro. Scène de nuit, orange corail et bleu, fumée, foule et techno. Autres noms : VJ loop, écran de festival, mascotte de DJ, boss de fin.">
+<meta name="description" content="Visuel de DJ set en 3D : une mascotte cartoon toute noire, à capuche de fourrure et lunettes allumées, géante derrière les platines, qui devient folle avec des lasers dans les yeux. Il a une cinquantaine d’emotes rangées dans un menu (danse, karaoké, salto, rire, rage, pizza, foudre, lasers...) et une barre de puissance de 0 à 100 au-dessus de la tête, qui monte avec le son (techno intégrée, morceau choisi ou micro) ou quand on tape sur lui. À 100, la barre explose et il casse la vitre pour sortir de l’écran. Scène de nuit, orange corail et bleu, fumée, foule et techno. Autres noms : VJ loop, écran de festival, mascotte de DJ, boss de fin.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -25,7 +25,9 @@ header div{display:flex;flex:none;gap:8px}
 #jeu button{flex:none}#jeu button[aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}
 dialog{width:min(860px,calc(100% - 24px));max-height:min(80%,680px);margin:auto;padding:0 18px 18px;border:2px solid var(--pink);border-radius:22px;background:#14112a;color:var(--paper);overflow:auto}dialog::backdrop{background:#0d0b1ca0}
 .tete{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 0;background:#14112a}h2{margin:0;font-size:22px}h3{margin:14px 0 8px;font-size:16px;color:var(--pink)}
-.lot{display:flex;flex-wrap:wrap;gap:8px}.lot button{background:#2a2648}#jeu #toutes,#jeu #hasard{border-color:var(--lime)}
+.lot{display:flex;flex-wrap:wrap;gap:8px}.lot button{background:#2a2648}#jeu #toutes,#jeu #hasard{border-color:var(--lime)}#jeu #sort{background:var(--pink);border-color:var(--pink);color:var(--ink)}
+#voile,#flash{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0}#voile{background:radial-gradient(circle at 50% 45%,#0000 38%,#ff260055 78%,#c40000b0)}#flash{background:#fff3dc}
+.vole{transition:transform .9s cubic-bezier(.15,.7,.3,1),opacity .7s ease-in .25s!important;opacity:0;pointer-events:none!important}.vole *{pointer-events:none!important}.revient{transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .35s!important}
 #etat{margin:0 auto;padding:6px 14px;border-radius:12px;background:#0d0b1ce6;max-width:calc(100% - 32px);text-align:center}#etat:empty{display:none}
 @media(max-width:480px){h1{font-size:18px}button{padding:0 13px;font-size:15px}header button{padding:0 11px;font-size:14px}#sons span{width:100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -36,9 +38,11 @@ dialog{width:min(860px,calc(100% - 24px));max-height:min(80%,680px);margin:auto;
 <section id="bas"><p id="etat" role="status">Il monte sur scène…</p>
 <div id="sons" role="group" aria-label="Fais-lui écouter du son"><span>Fais-lui écouter</span><button id="techno" aria-pressed="false">Techno</button><button id="morceau" aria-pressed="false">Ton morceau</button><button id="micro" aria-pressed="false">Mon micro</button><input type="file" id="fichier" accept="audio/*,video/*" hidden></div>
 <nav id="jeu" aria-label="Emotes"></nav></section>
+<div id="voile" aria-hidden="true"></div><div id="flash" aria-hidden="true"></div>
 <dialog id="menu" aria-labelledby="mt"><div class="tete"><h2 id="mt">Toutes les emotes</h2><button id="ferme">Fermer</button></div><div id="liste"></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="boss.js"></script>
+<script src="sortie.js"></script>
 <script src="emotes.js"></script>
 </body>
 </html>
